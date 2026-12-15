@@ -126,6 +126,7 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 .selbox{fill:none;stroke:var(--sel);pointer-events:none}.selbox.thin{stroke-opacity:.7}
 .selconn{fill:none;stroke:#2e9e57;stroke-opacity:.28;pointer-events:none}
 .port{stroke:#2f6fb5;pointer-events:none}
+.pth{fill:#fff;stroke:#d63c35;cursor:crosshair}.pth:hover{fill:#d63c35}
 .ac{fill:#3b82d6;fill-opacity:.55;cursor:pointer}.ac:hover{fill-opacity:1}
 .target{fill:none;stroke:#2e9e57;pointer-events:none}.tport{fill:#d63c35;fill-opacity:.4;stroke:#d63c35;pointer-events:none}
 .guide{stroke:#e0368f;stroke-dasharray:4 3;pointer-events:none}

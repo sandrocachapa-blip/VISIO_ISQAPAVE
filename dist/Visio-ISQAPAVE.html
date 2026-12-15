@@ -137,6 +137,7 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 .selbox{fill:none;stroke:var(--sel);pointer-events:none}.selbox.thin{stroke-opacity:.7}
 .selconn{fill:none;stroke:#2e9e57;stroke-opacity:.28;pointer-events:none}
 .port{stroke:#2f6fb5;pointer-events:none}
+.pth{fill:#fff;stroke:#d63c35;cursor:crosshair}.pth:hover{fill:#d63c35}
 .ac{fill:#3b82d6;fill-opacity:.55;cursor:pointer}.ac:hover{fill-opacity:1}
 .target{fill:none;stroke:#2e9e57;pointer-events:none}.tport{fill:#d63c35;fill-opacity:.4;stroke:#d63c35;pointer-events:none}
 .guide{stroke:#e0368f;stroke-dasharray:4 3;pointer-events:none}
@@ -986,12 +987,153 @@ VI.makeShape = (type, x, y, w, h) => {
     text: d.text ? d.text() : [{ r: [{ t: '' }] }],
     fill: t.fill, fill2: t.fill2, grad: 'none', stroke: t.stroke, sw: 1.06, dash: 'solid', radius: 10, opacity: 1, shadow: false,
     font: 'Segoe UI', fs: VI.fromPt(10), fc: t.text, bold: false, italic: false, underline: false,
-    align: d.align || 'center', valign: d.valign || 'middle', pad: 5, lh: 1.2, data: {},
+    align: d.align || 'center', valign: d.valign || 'middle', pad: 5, lh: 1.2, data: d.data ? d.data() : {},
   };
   Object.assign(s, d.style ? d.style(t) : {});
   if (d.kind === 'icon') s.fs = VI.fromPt(8);
   return s;
 };
+})();
+
+</script>
+<script>
+/* Símbolos elétricos e de circuitos (norma IEC 60617 / estilo Visio) */
+'use strict';
+(() => {
+const NS = 'vector-effect="non-scaling-stroke"';
+const f4 = v => Math.round(v * 10000) / 10000;
+/* desenho num referencial natural W×H; b = corpo preenchido, o = traço, d = traço tracejado,
+   k = preenchido a tinta, c = círculos [cx,cy,r,modo], t = textos [x,y,texto,tamanho] */
+const sym = (W, H, sp) => (w, h, A) => {
+  const ink = A.stroke === 'none' ? '#111111' : A.stroke, sw = A.s.sw || 1;
+  let g = `<g transform="scale(${f4(w / W)} ${f4(h / H)})" stroke-linecap="round" stroke-linejoin="round">`;
+  if (sp.b) g += `<path d="${sp.b}" fill="${A.fill}" stroke="${ink}" stroke-width="${sw}" ${NS}/>`;
+  if (sp.c) g += sp.c.map(([cx, cy, r, m]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${m === 'k' ? ink : m === 'b' ? A.fill : 'none'}" stroke="${ink}" stroke-width="${sw}" ${NS}/>`).join('');
+  if (sp.o) g += `<path d="${sp.o}" fill="none" stroke="${ink}" stroke-width="${sw}" ${NS}/>`;
+  if (sp.d) g += `<path d="${sp.d}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-dasharray="3 2.5" ${NS}/>`;
+  if (sp.k) g += `<path d="${sp.k}" fill="${ink}" stroke="${ink}" stroke-width="${sw * .6}" ${NS}/>`;
+  if (sp.t) g += sp.t.map(([x, y, t, s]) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="${s || 12}" fill="${ink}" stroke="none">${t}</text>`).join('');
+  return g + '</g>';
+};
+const STYLE = () => ({ fill: '#ffffff', fill2: '#cccccc', grad: 'none', stroke: '#111111', sw: 1.06, fc: '#111111', fs: VI.fromPt(8), font: 'Arial' });
+const BELOW = { tb: (w, h) => ({ x: -40, y: h + 2, w: w + 80, h: 26 }), valign: 'top' };
+const RIGHT = { tb: (w, h) => ({ x: w + 3, y: 0, w: 120, h }), valign: 'middle', align: 'left' };
+const H2 = [[0, .5], [1, .5]], V2 = [[.5, 0], [.5, 1]];
+const REF = () => ({ Referência: '', Valor: '' });
+const PROT = () => ({ Referência: '', 'Calibre (A)': '', 'Curva': '', 'Poder de corte (kA)': '' });
+
+const out = [];
+const add = (cat, type, name, W, H, sp, ports, o = {}) => out.push({
+  cat, type, name, w: W, h: H, draw: sym(W, H, sp), ports, kind: 'symbol', aspect: o.aspect ?? true,
+  text: () => [{ r: [{ t: '' }] }], style: STYLE, data: o.data || REF, ...(o.side ? RIGHT : BELOW), ...o,
+});
+
+/* ---------------- Elétrico básico ---------------- */
+const EB = 'Elétrico básico';
+add(EB, 'e_resistor', 'Resistência', 80, 20, { b: 'M20 4H60V16H20Z', o: 'M0 10H20M60 10H80' }, H2);
+add(EB, 'e_resistorUS', 'Resistência (ANSI)', 80, 20, { o: 'M0 10H16L19 3L25 17L31 3L37 17L43 3L49 17L55 3L61 17L64 10H80' }, H2);
+add(EB, 'e_varres', 'Resistência variável', 80, 40, { b: 'M20 14H60V26H20Z', o: 'M0 20H20M60 20H80M24 34L54 8', k: 'M58 4l-8 2 6 6z' }, H2);
+add(EB, 'e_pot', 'Potenciómetro', 80, 40, { b: 'M20 24H60V36H20Z', o: 'M0 30H20M60 30H80M40 0V16', k: 'M40 23l-5-8h10z' }, [[0, .75], [1, .75], [.5, 0]]);
+add(EB, 'e_cap', 'Condensador', 60, 40, { o: 'M0 20H26M34 20H60M26 6V34M34 6V34' }, H2);
+add(EB, 'e_capPol', 'Condensador eletrolítico', 60, 40, { o: 'M0 20H26M26 6V34M37 20H60M13 9h6M16 6v6', k: 'M33 6h4v28h-4z' }, H2);
+add(EB, 'e_ind', 'Bobina / indutância', 80, 20, { o: 'M0 10H12A7 7 0 0 1 26 10A7 7 0 0 1 40 10A7 7 0 0 1 54 10A7 7 0 0 1 68 10H80' }, H2);
+add(EB, 'e_diode', 'Díodo', 60, 40, { o: 'M0 20H20M40 20H60M40 8V32', k: 'M20 8L40 20L20 32Z' }, H2);
+add(EB, 'e_zener', 'Díodo Zener', 60, 40, { o: 'M0 20H20M40 20H60M44 6L40 8V32L36 34', k: 'M20 8L40 20L20 32Z' }, H2);
+add(EB, 'e_led', 'LED', 60, 50, { o: 'M0 30H20M40 30H60M40 18V42M36 14L46 4M44 18L54 8', k: 'M20 18L40 30L20 42ZM48 2l-7 2 5 5zM56 6l-7 2 5 5z' }, [[0, .6], [1, .6]]);
+add(EB, 'e_npn', 'Transístor NPN', 60, 60, { c: [[30, 30, 22]], o: 'M0 30H22M22 16V44M22 24L40 12V0M22 36L40 48V60', k: 'M36 45.4L27.4 43.9L31.3 38.1Z' }, [[0, .5], [2 / 3, 0], [2 / 3, 1]]);
+add(EB, 'e_pnp', 'Transístor PNP', 60, 60, { c: [[30, 30, 22]], o: 'M0 30H22M22 16V44M22 24L40 12V0M22 36L40 48V60', k: 'M27.4 39.6L32.1 46.9L35.9 41.1Z' }, [[0, .5], [2 / 3, 0], [2 / 3, 1]]);
+add(EB, 'e_nmos', 'MOSFET canal N', 60, 60, { o: 'M0 40H16M16 22V40M22 16V24M22 26V34M22 36V44M22 20H40V0M22 40H40V60M22 30H40V40', k: 'M23 30l7-3.5v7z' }, [[0, 2 / 3], [2 / 3, 0], [2 / 3, 1]]);
+add(EB, 'e_opamp', 'Amplificador operacional', 80, 60, { b: 'M12 0L72 30L12 60Z', o: 'M0 20H12M0 40H12M72 30H80M16 20h8M20 16v8M16 40h8' }, [[0, 1 / 3], [0, 2 / 3], [1, .5]]);
+add(EB, 'e_batt', 'Bateria', 60, 40, { o: 'M0 20H24M36 20H60M24 6V34M36 13V27M10 6h6M13 3v6' }, H2);
+add(EB, 'e_battN', 'Bateria (várias células)', 80, 40, { o: 'M0 20H18M18 8V32M26 14V26M34 8V32M42 14V26M50 8V32M58 14V26M58 20H80M6 6h6M9 3v6' }, H2);
+add(EB, 'e_vdc', 'Fonte de tensão CC', 40, 60, { c: [[20, 30, 16]], o: 'M20 0V14M20 46V60M16 22h8M20 18v8M16 38h8' }, V2, { side: true });
+add(EB, 'e_vac', 'Fonte de tensão CA', 40, 60, { c: [[20, 30, 16]], o: 'M20 0V14M20 46V60M10 30C13 22 17 22 20 30S27 38 30 30' }, V2, { side: true });
+add(EB, 'e_isrc', 'Fonte de corrente', 40, 60, { c: [[20, 30, 16]], o: 'M20 0V14M20 46V60M20 42V24', k: 'M20 18l-5 8h10z' }, V2, { side: true });
+add(EB, 'e_gnd', 'Terra', 40, 40, { o: 'M20 0V18M6 18H34M11 25H29M16 32H24' }, [[.5, 0]], { side: true });
+add(EB, 'e_chassis', 'Massa', 40, 40, { o: 'M20 0V18M6 18H34M8 18L3 28M18 18L13 28M28 18L23 28' }, [[.5, 0]], { side: true });
+add(EB, 'e_fuse', 'Fusível', 80, 20, { b: 'M20 4H60V16H20Z', o: 'M0 10H80' }, H2);
+add(EB, 'e_lamp', 'Lâmpada', 60, 40, { c: [[30, 20, 14]], o: 'M0 20H16M44 20H60M20 10L40 30M40 10L20 30' }, H2);
+add(EB, 'e_sw', 'Interruptor', 80, 40, { o: 'M0 30H20M20 30L56 12M60 30H80M60 30V24' }, [[0, .75], [1, .75]]);
+add(EB, 'e_push', 'Botão de pressão (NA)', 80, 40, { o: 'M0 30H20M60 30H80M20 30V26M60 30V26M18 20H62M40 20V6M32 6H48' }, [[0, .75], [1, .75]]);
+add(EB, 'e_spdt', 'Comutador', 80, 40, { o: 'M0 20H20L58 4M60 0H80M60 40H80M60 40V34' }, [[0, .5], [1, 0], [1, 1]]);
+add(EB, 'e_volt', 'Voltímetro', 60, 40, { c: [[30, 20, 16]], o: 'M0 20H14M46 20H60', t: [[30, 25, 'V', 14]] }, H2);
+add(EB, 'e_amp', 'Amperímetro', 60, 40, { c: [[30, 20, 16]], o: 'M0 20H14M46 20H60', t: [[30, 25, 'A', 14]] }, H2);
+add(EB, 'e_motor', 'Motor', 60, 40, { c: [[30, 20, 16]], o: 'M0 20H14M46 20H60', t: [[30, 25, 'M', 14]] }, H2);
+add(EB, 'e_xfmr', 'Transformador', 60, 80, { c: [[30, 28, 18], [30, 52, 18]], o: 'M30 0V10M30 70V80' }, V2, { side: true });
+add(EB, 'e_xtal', 'Cristal (quartzo)', 60, 40, { b: 'M24 10H36V30H24Z', o: 'M0 20H20M40 20H60M20 8V32M40 8V32' }, H2);
+add(EB, 'e_spk', 'Altifalante', 40, 60, { b: 'M8 20H18V40H8ZM18 20L32 8V52L18 40Z', o: 'M0 26H8M0 34H8' }, [[0, 26 / 60], [0, 34 / 60]], { side: true });
+add(EB, 'e_ant', 'Antena', 40, 60, { o: 'M20 60V16M4 0L20 16L36 0' }, [[.5, 1]], { side: true });
+add(EB, 'e_junction', 'Ponto de junção', 10, 10, { c: [[5, 5, 3, 'k']] }, [[.5, .5]]);
+add(EB, 'e_term', 'Terminal / borne', 20, 20, { c: [[10, 10, 5, 'b']] }, [[.5, .5]]);
+
+/* ---------------- Circuitos e lógica ---------------- */
+const CL = 'Circuitos e lógica';
+const G3 = [[0, .25], [0, .75], [1, .5]];
+add(CL, 'l_and', 'Porta AND', 80, 40, { b: 'M20 0H40A20 20 0 0 1 40 40H20Z', o: 'M0 10H20M0 30H20M60 20H80' }, G3);
+add(CL, 'l_or', 'Porta OR', 80, 40, { b: 'M16 0H34Q56 2 64 20Q56 38 34 40H16Q24 20 16 0Z', o: 'M0 10H19M0 30H19M64 20H80' }, G3);
+add(CL, 'l_not', 'Porta NOT (inversor)', 80, 40, { b: 'M20 2L54 20L20 38Z', c: [[58, 20, 4, 'b']], o: 'M0 20H20M62 20H80' }, H2);
+add(CL, 'l_buf', 'Buffer', 80, 40, { b: 'M20 2L58 20L20 38Z', o: 'M0 20H20M58 20H80' }, H2);
+add(CL, 'l_nand', 'Porta NAND', 80, 40, { b: 'M16 0H36A20 20 0 0 1 36 40H16Z', c: [[60, 20, 4, 'b']], o: 'M0 10H16M0 30H16M64 20H80' }, G3);
+add(CL, 'l_nor', 'Porta NOR', 80, 40, { b: 'M12 0H30Q52 2 60 20Q52 38 30 40H12Q20 20 12 0Z', c: [[64, 20, 4, 'b']], o: 'M0 10H15M0 30H15M68 20H80' }, G3);
+add(CL, 'l_xor', 'Porta XOR', 80, 40, { b: 'M16 0H34Q56 2 64 20Q56 38 34 40H16Q24 20 16 0Z', o: 'M10 0Q18 20 10 40M0 10H13M0 30H13M64 20H80' }, G3);
+add(CL, 'l_xnor', 'Porta XNOR', 80, 40, { b: 'M12 0H30Q52 2 60 20Q52 38 30 40H12Q20 20 12 0Z', c: [[64, 20, 4, 'b']], o: 'M6 0Q14 20 6 40M0 10H9M0 30H9M68 20H80' }, G3);
+add(CL, 'l_dff', 'Flip-flop D', 80, 100, { b: 'M20 0H60V100H20Z', o: 'M0 20H20M0 80H20M60 20H80M60 80H80M20 72L28 80L20 88M48 69H56', t: [[29, 25, 'D', 12], [52, 25, 'Q', 12], [52, 85, 'Q', 12]] }, [[0, .2], [0, .8], [1, .2], [1, .8]]);
+add(CL, 'l_ic8', 'Circuito integrado (8 pinos)', 100, 100, { b: 'M20 0H80V100H20Z', o: 'M44 0A6 6 0 0 0 56 0M0 20H20M0 40H20M0 60H20M0 80H20M80 20H100M80 40H100M80 60H100M80 80H100' }, [[0, .2], [0, .4], [0, .6], [0, .8], [1, .2], [1, .4], [1, .6], [1, .8]]);
+add(CL, 'l_ic14', 'Circuito integrado (14 pinos)', 100, 160, { b: 'M20 0H80V160H20Z', o: 'M44 0A6 6 0 0 0 56 0' + [20, 40, 60, 80, 100, 120, 140].map(y => `M0 ${y}H20M80 ${y}H100`).join('') }, [20, 40, 60, 80, 100, 120, 140].flatMap(y => [[0, y / 160], [1, y / 160]]));
+add(CL, 'l_clock', 'Relógio / gerador de impulsos', 60, 40, { b: 'M0 4H44V36H0Z', o: 'M44 20H60M8 28H16V12H24V28H32V12H38' }, [[1, .5]]);
+add(CL, 'l_in', 'Entrada lógica', 60, 20, { b: 'M0 2H40L48 10L40 18H0Z', o: 'M48 10H60' }, [[1, .5]]);
+add(CL, 'l_out', 'Saída lógica', 60, 20, { b: 'M20 2H52L60 10L52 18H20Z', o: 'M0 10H20' }, [[0, .5]]);
+add(CL, 'l_vcc', 'Alimentação (+Vcc)', 40, 40, { o: 'M20 40V12M8 12H32' }, [[.5, 1]], { side: true });
+
+/* ---------------- Quadro elétrico e controlo ---------------- */
+const QE = 'Quadro elétrico e controlo';
+const QV = { side: true };
+add(QE, 'q_breaker', 'Disjuntor', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30' }, V2, { ...QV, data: PROT });
+add(QE, 'q_rcd', 'Disjuntor diferencial', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30', d: 'M13 42H34V62', b: 'M28 62H40V72H28Z' }, V2, { ...QV, data: () => ({ ...PROT(), 'Sensibilidade (mA)': '' }) });
+add(QE, 'q_disc', 'Interruptor seccionador', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M14 26H26' }, V2, { ...QV, data: PROT });
+add(QE, 'q_fuse', 'Fusível (vertical)', 40, 80, { b: 'M12 24H28V56H12Z', o: 'M20 0V80' }, V2, { ...QV, data: PROT });
+add(QE, 'q_no', 'Contacto NA', 40, 80, { o: 'M20 0V28M20 52V80M20 52L8 30M20 28H14' }, V2, QV);
+add(QE, 'q_nc', 'Contacto NF', 40, 80, { o: 'M20 0V28M20 52V80M20 52L32 26M20 28H34' }, V2, QV);
+add(QE, 'q_stop', 'Botão de paragem (NF)', 40, 80, { o: 'M20 0V28M20 52V80M20 52L32 26M20 28H34', d: 'M26 39H6', k: 'M2 33h4v12h-4z' }, V2, QV);
+add(QE, 'q_start', 'Botão de arranque (NA)', 40, 80, { o: 'M20 0V28M20 52V80M20 52L8 30M20 28H14', d: 'M13 41H2', k: 'M-2 35h4v12h-4z' }, V2, QV);
+add(QE, 'q_coil', 'Bobina (contactor / relé)', 40, 80, { b: 'M8 28H32V52H8Z', o: 'M20 0V28M20 52V80' }, V2, QV);
+add(QE, 'q_thermal', 'Relé térmico', 40, 80, { b: 'M8 28H32V52H8Z', o: 'M20 0V28M20 52V80M13 46V36H20V46H27V36' }, V2, QV);
+add(QE, 'q_surge', 'Descarregador de sobretensões', 40, 80, { b: 'M10 24H30V56H10Z', o: 'M20 0V24M20 56V80M20 30V44', k: 'M20 50l-5-7h10z' }, V2, QV);
+add(QE, 'q_pilot', 'Sinalizador luminoso', 40, 80, { c: [[20, 40, 14]], o: 'M20 0V26M20 54V80M10 30L30 50M30 30L10 50' }, V2, QV);
+add(QE, 'q_motor3', 'Motor trifásico', 60, 80, { c: [[30, 50, 22]], o: 'M30 0V28', t: [[30, 50, 'M', 16], [30, 65, '3~', 11]] }, [[.5, 0]], QV);
+add(QE, 'q_gen', 'Gerador', 60, 80, { c: [[30, 50, 22]], o: 'M30 0V28', t: [[30, 50, 'G', 16], [30, 65, '~', 13]] }, [[.5, 0]], QV);
+add(QE, 'q_meter', 'Contador de energia (kWh)', 60, 80, { b: 'M6 24H54V56H6Z', o: 'M30 0V24M30 56V80', t: [[30, 45, 'kWh', 12]] }, V2, QV);
+add(QE, 'q_vfd', 'Variador de frequência', 60, 80, { b: 'M6 20H54V60H6Z', o: 'M30 0V20M30 60V80M6 60L54 20', t: [[18, 36, '~', 13], [42, 55, '~', 13]] }, V2, QV);
+add(QE, 'q_xfmr', 'Transformador de potência', 60, 80, { c: [[30, 28, 18], [30, 52, 18]], o: 'M30 0V10M30 70V80' }, V2, QV);
+add(QE, 'q_ups', 'UPS', 60, 80, { b: 'M6 20H54V60H6Z', o: 'M30 0V20M30 60V80', t: [[30, 45, 'UPS', 12]] }, V2, QV);
+add(QE, 'q_bus', 'Barramento', 200, 10, { k: 'M0 3H200V7H0Z' }, [...Array(11)].map((_, i) => [i / 10, .5]), { aspect: false, autoDir: true, tb: (w, h) => ({ x: 0, y: -24, w, h: 22 }), valign: 'bottom', align: 'left' });
+add(QE, 'q_earthbar', 'Ligação à terra (elétrodo)', 40, 60, { o: 'M20 0V30M6 30H34M11 38H29M16 46H24', c: [[20, 14, 5]] }, [[.5, 0]], QV);
+
+/* ---------------- Instalação elétrica (planta) ---------------- */
+const IE = 'Instalação elétrica (planta)';
+const P4 = [[.5, 0], [1, .5], [.5, 1], [0, .5]];
+add(IE, 'p_socket', 'Tomada', 40, 40, { o: 'M6 26A14 14 0 0 1 34 26M4 26H36M20 12V2' }, P4);
+add(IE, 'p_socketE', 'Tomada com terra', 40, 40, { o: 'M6 24A14 14 0 0 1 34 24M4 24H36M4 30H36M20 10V2' }, P4);
+add(IE, 'p_socket2', 'Tomada dupla', 40, 40, { o: 'M6 26A14 14 0 0 1 34 26M4 26H36M16 12V2M24 12V2' }, P4);
+add(IE, 'p_light', 'Ponto de luz', 40, 40, { c: [[20, 20, 14, 'b']], o: 'M10 10L30 30M30 10L10 30' }, P4);
+add(IE, 'p_wall', 'Aplique de parede', 40, 40, { b: 'M6 30A14 14 0 0 1 34 30Z', o: 'M4 30H36M14 22L26 30M26 22L20 26' }, P4);
+add(IE, 'p_fluo', 'Armadura fluorescente / LED', 80, 20, { b: 'M0 7H80V13H0Z', o: 'M0 0V20M80 0V20' }, [[0, .5], [1, .5], [.5, 0], [.5, 1]]);
+add(IE, 'p_sw', 'Interruptor simples', 40, 40, { c: [[14, 26, 5, 'b']], o: 'M17.5 22.5L32 8L37 13' }, P4);
+add(IE, 'p_sw2', 'Interruptor duplo', 40, 40, { c: [[14, 26, 5, 'b']], o: 'M17.5 22.5L32 8L37 13M28 12L33 17' }, P4);
+add(IE, 'p_sw3', 'Comutador de escada', 40, 40, { c: [[20, 20, 5, 'b']], o: 'M23.5 16.5L34 6L38 10M16.5 23.5L6 34L2 30' }, P4);
+add(IE, 'p_bell', 'Botão de campainha', 40, 40, { c: [[20, 20, 10, 'b'], [20, 20, 4, 'k']] }, P4);
+add(IE, 'p_panel', 'Quadro de distribuição', 60, 30, { b: 'M0 0H60V30H0Z', k: 'M0 30L60 0V30Z' }, [[.5, 0], [1, .5], [.5, 1], [0, .5]]);
+add(IE, 'p_ac', 'Ar condicionado', 60, 30, { b: 'M0 0H60V30H0Z', t: [[30, 20, 'AC', 12]] }, [[.5, 0], [1, .5], [.5, 1], [0, .5]]);
+add(IE, 'p_data', 'Tomada de dados (RJ45)', 40, 40, { b: 'M6 34L20 6L34 34Z', t: [[20, 30, 'D', 10]] }, P4);
+add(IE, 'p_tv', 'Tomada de TV', 40, 40, { b: 'M6 34L20 6L34 34Z', t: [[20, 30, 'TV', 8]] }, P4);
+add(IE, 'p_smoke', 'Detetor de fumo', 40, 40, { c: [[20, 20, 14, 'b']], t: [[20, 25, 'S', 13]] }, P4);
+add(IE, 'p_fan', 'Extrator / ventilador', 40, 40, { c: [[20, 20, 14, 'b']], o: 'M20 20C14 10 22 6 24 12M20 20C30 18 32 26 26 28M20 20C12 26 8 20 12 16' }, P4);
+
+VI.SHAPES.push(...out);
+VI.SHAPE = Object.fromEntries(VI.SHAPES.map(d => [d.type, d]));
+VI.STENCILS.splice(VI.STENCILS.indexOf('Anotações'), 0, EB, CL, QE, IE);
+VI.LINE_ITEMS.push({ type: '@wire', name: 'Fio', arrow: 'none', wire: true, cat: EB }, { type: '@wire2', name: 'Fio', arrow: 'none', wire: true, cat: QE });
+VI.isElec = s => !!s && VI.def(s).kind === 'symbol';
 })();
 
 </script>
@@ -1170,10 +1312,12 @@ VI.portWorld = (s, p) => {
   // formas de ícone: a ligação de baixo começa por baixo do rótulo
   if (p[1] === 1 && VI.def(s).kind === 'icon' && VI.hasText(s)) ly += VI.layoutText(s).total + 4;
   const pt = VI.toWorld(s, p[0] * s.w, ly);
-  let dir = sideDir(p[0], p[1]);
+  const dd = [[p[0] * s.w, -1, 0], [(1 - p[0]) * s.w, 1, 0], [p[1] * s.h, 0, -1], [(1 - p[1]) * s.h, 0, 1]].sort((a, b) => a[0] - b[0])[0];
+  let dir = { x: dd[1], y: dd[2] };
   if (s.flipH) dir.x = -dir.x;
   if (s.flipV) dir.y = -dir.y;
   dir = VI.rotVec(dir, s.rot || 0);
+  if ((p[0] === .5 && p[1] === .5) || VI.def(s).autoDir) return { x: pt.x, y: pt.y, dir: null };
   return { x: pt.x, y: pt.y, dir: { x: Math.round(dir.x * 1000) / 1000, y: Math.round(dir.y * 1000) / 1000 } };
 };
 
@@ -1226,6 +1370,7 @@ const refOf = (c, which) => {
   return VI.center(s);
 };
 
+VI.midAxis = kind => ['V', 'VL', 'H5'].includes(kind) ? 'y' : 'x';
 /* encaminhamento ortogonal */
 function orth(p, ds, q, de, mid) {
   const G = 18;
@@ -1236,20 +1381,16 @@ function orth(p, ds, q, de, mid) {
   if (V(ds) && V(de)) {
     let y;
     const facing = ds.y * (q.y - p.y) > 0 && de.y * (p.y - q.y) > 0;
-    if (mid != null) y = mid;
-    else if (facing) y = (p.y + q.y) / 2;
-    else if (ds.y === de.y) y = ds.y > 0 ? Math.max(p.y, q.y) + G : Math.min(p.y, q.y) - G;
-    else { const y1 = p.y + ds.y * G, y2 = q.y + de.y * G, x = (p.x + q.x) / 2; return { pts: [p, { x: p.x, y: y1 }, { x, y: y1 }, { x, y: y2 }, { x: q.x, y: y2 }, q], kind: 'V5' }; }
+    if (!facing && ds.y !== de.y) { const y1 = p.y + ds.y * G, y2 = q.y + de.y * G, x = mid ?? (Math.abs(p.x - q.x) < 1 ? p.x + 40 : (p.x + q.x) / 2); return { pts: [p, { x: p.x, y: y1 }, { x, y: y1 }, { x, y: y2 }, { x: q.x, y: y2 }, q], kind: 'V5', mid: x }; }
+    y = mid != null ? mid : facing ? (p.y + q.y) / 2 : ds.y > 0 ? Math.max(p.y, q.y) + G : Math.min(p.y, q.y) - G;
     pts = [p, { x: p.x, y }, { x: q.x, y }, q];
     return { pts, kind: 'V', mid: y };
   }
   if (H(ds) && H(de)) {
     let x;
     const facing = ds.x * (q.x - p.x) > 0 && de.x * (p.x - q.x) > 0;
-    if (mid != null) x = mid;
-    else if (facing) x = (p.x + q.x) / 2;
-    else if (ds.x === de.x) x = ds.x > 0 ? Math.max(p.x, q.x) + G : Math.min(p.x, q.x) - G;
-    else { const x1 = p.x + ds.x * G, x2 = q.x + de.x * G, y = (p.y + q.y) / 2; return { pts: [p, { x: x1, y: p.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: q.y }, q], kind: 'H5' }; }
+    if (!facing && ds.x !== de.x) { const x1 = p.x + ds.x * G, x2 = q.x + de.x * G, y = mid ?? (Math.abs(p.y - q.y) < 1 ? p.y + 40 : (p.y + q.y) / 2); return { pts: [p, { x: x1, y: p.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: q.y }, q], kind: 'H5', mid: y }; }
+    x = mid != null ? mid : facing ? (p.x + q.x) / 2 : ds.x > 0 ? Math.max(p.x, q.x) + G : Math.min(p.x, q.x) - G;
     pts = [p, { x, y: p.y }, { x, y: q.y }, q];
     return { pts, kind: 'H', mid: x };
   }
@@ -1332,7 +1473,8 @@ VI.shapeAt = (x, y, tol = 0, exclude) => {
       continue;
     }
     if (VI.pointInShape(s, x, y, tol)) return s;
-    if (VI.def(s).kind === 'icon') { const l = VI.toLocal(s, x, y); if (l.x > -30 && l.x < s.w + 30 && l.y > s.h && l.y < s.h + 22 && VI.hasText(s)) return s; }
+    const kd = VI.def(s).kind;
+    if ((kd === 'icon' || kd === 'symbol') && VI.hasText(s)) { const l = VI.toLocal(s, x, y), tb = VI.textBox(s); if (l.x > tb.x && l.x < tb.x + tb.w && l.y > tb.y && l.y < tb.y + tb.h) return s; }
   }
   return null;
 };
@@ -1511,15 +1653,18 @@ VI.renderOverlay = () => {
     out.push(`<path d="${line}" class="selconn" stroke-width="${3 * k}"/>`);
     if (selC.length === 1 && !hideHandles) {
       out.push(handle(g.A.x, g.A.y, 'ep:a', c.a.s ? 'glued' : '', 'rect'), handle(g.B.x, g.B.y, 'ep:b', c.b.s ? 'glued' : '', 'rect'));
-      if (g.mid != null && ['V', 'H', 'VL', 'HL'].includes(g.kind) && g.pts.length >= 4) {
-        const i = g.kind === 'V' || g.kind === 'H' ? 1 : 1, p1 = g.pts[i], p2 = g.pts[i + 1];
+      if (g.mid != null && ['V', 'H', 'VL', 'HL', 'V5', 'H5'].includes(g.kind) && g.pts.length >= 4) {
+        const i = g.kind.endsWith('5') ? 2 : 1, p1 = g.pts[i], p2 = g.pts[i + 1];
         if (p1 && p2) out.push(`<rect data-h="mid" class="hd mid" x="${(p1.x + p2.x) / 2 - hs / 2}" y="${(p1.y + p2.y) / 2 - hs / 2}" width="${hs}" height="${hs}" transform="rotate(45 ${(p1.x + p2.x) / 2} ${(p1.y + p2.y) / 2})" stroke-width="${k}"/>`);
       }
     }
   }
   // setas de ligação automática
   const hv = S.hover;
-  if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
+  if (hv && !D && S.tool === 'pointer' && !S.editing && VI.def(hv).kind === 'symbol' && !hv.locked) {
+    // terminais dos símbolos elétricos: arrastar para desenhar um fio
+    VI.portsOf(hv).forEach((p, i) => { const w = VI.portWorld(hv, p); out.push(`<circle data-h="pt:${i}" class="pth" cx="${VI.r2(w.x)}" cy="${VI.r2(w.y)}" r="${VI.r2(4.5 * k)}" stroke-width="${k}"/>`); });
+  } else if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
     const g = 16 * k, a = 6 * k, cx = hv.x + hv.w / 2, cy = hv.y + hv.h / 2;
     const arr = [[cx, hv.y - g, 0, -1], [hv.x + hv.w + g, cy, 1, 0], [cx, hv.y + hv.h + g + (VI.def(hv).kind === 'icon' && VI.hasText(hv) ? 22 : 0), 0, 1], [hv.x - g, cy, -1, 0]];
     arr.forEach(([x, y, dx, dy], i) => out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));
@@ -1788,6 +1933,7 @@ let space = false, lastDown = null;
 const TH = 3;
 const ROT_SNAP = 5, GRID_SNAP = 10;
 
+VI.WIRE = () => ({ ae: 'none', as: 'none', stroke: '#111111', sw: VI.r2(VI.fromPt(.75)), route: 'orth' });
 VI.makeConn = (a, b, o = {}) => ({
   id: VI.uid('c'), a, b, route: null, mid: null, stroke: VI.theme().line, sw: VI.r2(VI.fromPt(1)), dash: 'solid',
   as: 'none', ae: 'triangle', asz: 1, label: '', lp: .5, fs: VI.fromPt(8), fc: '#222222', round: false, ...o,
@@ -1800,7 +1946,8 @@ const tolW = () => 5 / S.view.z;
 function findTarget(p, exclude) {
   const s = VI.shapeAt(p.x, p.y, 6 / S.view.z, exclude);
   if (!s) return null;
-  const port = VI.nearestPort(s, p.x, p.y, 11 / S.view.z);
+  // símbolos elétricos: liga sempre ao terminal mais próximo
+  const port = VI.nearestPort(s, p.x, p.y, VI.isElec(s) ? Infinity : 11 / S.view.z);
   return { shape: s, port };
 }
 const endFromTarget = (t, p) => t ? { s: t.shape.id, p: t.port ? t.port.p : null } : { x: VI.r2(p.x), y: VI.r2(p.y) };
@@ -1852,7 +1999,7 @@ function startMove(e, p, clickId) {
   }
   const items = VI.shapes().filter(s => ids.has(s.id));
   const freeConns = VI.selConns().filter(c => !c.a.s && !c.b.s);
-  const mids = VI.conns().filter(c => c.mid != null && (c.a.s ? ids.has(c.a.s) : true) && (c.b.s ? ids.has(c.b.s) : true) && (c.a.s || c.b.s)).map(c => ({ c, m: c.mid, axis: ['V', 'VL'].includes(VI.connGeom(c).kind) ? 'y' : 'x' }));
+  const mids = VI.conns().filter(c => c.mid != null && (c.a.s ? ids.has(c.a.s) : true) && (c.b.s ? ids.has(c.b.s) : true) && (c.a.s || c.b.s)).map(c => ({ c, m: c.mid, axis: VI.midAxis(VI.connGeom(c).kind) }));
   if (!items.length && !freeConns.length) return;
   const box = VI.unionBox(items.length ? items : freeConns.map(c => ({ pts: 1, x: Math.min(c.a.x, c.b.x), y: Math.min(c.a.y, c.b.y), w: Math.abs(c.a.x - c.b.x), h: Math.abs(c.a.y - c.b.y) })));
   S.drag = {
@@ -1870,7 +2017,7 @@ function startResize(e, p, h) {
 function startNewConn(e, p, from, fromPort, fromArrow) {
   const a = from ? { s: from.id, p: fromPort ? fromPort.p : null } : { x: p.x, y: p.y };
   const ae = from && isOrg(from) ? 'none' : 'triangle';
-  const conn = VI.makeConn(a, { x: p.x, y: p.y }, { ae });
+  const conn = VI.makeConn(a, { x: p.x, y: p.y }, VI.isElec(from) ? VI.WIRE() : { ae });
   S.drag = { kind: 'newconn', sx: e.clientX, sy: e.clientY, p0: p, conn, from, fromArrow, exclude: new Set(from ? [from.id] : []) };
 }
 
@@ -1879,8 +2026,9 @@ function handleDown(h, e, p) {
   if (kind === 'rs') return startResize(e, p, arg);
   if (kind === 'rot') { const s = VI.selShapes()[0]; if (!s) return; const c = VI.center(s); S.drag = { kind: 'rotate', s, c, a0: Math.atan2(p.y - c.y, p.x - c.x), r0: s.rot || 0, sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
   if (kind === 'ep') { const c = VI.selConns()[0]; if (!c) return; S.drag = { kind: 'endpoint', c, end: arg, orig: { ...c[arg] }, sx: e.clientX, sy: e.clientY, commitOnMove: true, exclude: new Set() }; return; }
-  if (kind === 'mid') { const c = VI.selConns()[0]; if (!c) return; const g = VI.connGeom(c); S.drag = { kind: 'mid', c, axis: ['V', 'VL'].includes(g.kind) ? 'y' : 'x', sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
+  if (kind === 'mid') { const c = VI.selConns()[0]; if (!c) return; const g = VI.connGeom(c); S.drag = { kind: 'mid', c, axis: VI.midAxis(g.kind), sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
   if (kind === 'ac') { const s = S.hover; if (!s) return; startNewConn(e, p, s, null, { s, dir: +arg }); return; }
+  if (kind === 'pt') { const s = S.hover; if (!s) return; const port = VI.portsOf(s)[+arg]; startNewConn(e, p, s, { p: port }); return; }
 }
 
 /* ---------- pointerdown ---------- */
@@ -1900,7 +2048,7 @@ svg.addEventListener('pointerdown', e => {
   }
   if (S.tool === 'connector') {
     const s = VI.shapeAt(p.x, p.y, 6 / S.view.z);
-    startNewConn(e, p, s, s ? VI.nearestPort(s, p.x, p.y, 11 / S.view.z) : null); return;
+    startNewConn(e, p, s, s ? VI.nearestPort(s, p.x, p.y, VI.isElec(s) ? Infinity : 11 / S.view.z) : null); return;
   }
   if (S.tool === 'text') {
     const s = VI.shapeAt(p.x, p.y, tol);
@@ -1956,7 +2104,7 @@ window.addEventListener('pointermove', e => {
     const keep = hv && VI.shapes().includes(hv) && (() => { const b = VI.bbox(hv), g = 30 / S.view.z; return p.x > b.x - g && p.x < b.x + b.w + g && p.y > b.y - g && p.y < b.y + b.h + g + (VI.def(hv).kind === 'icon' ? 22 : 0); })();
     const under = VI.shapeAt(p.x, p.y, tol);
     if (under) hv = under; else if (!keep) hv = null;
-    if (e.target.closest?.('[data-h^="ac"]')) hv = S.hover;
+    if (e.target.closest?.('[data-h^="ac"],[data-h^="pt"]')) hv = S.hover;
     if (hv !== lastHover) { S.hover = hv; lastHover = hv; VI.renderOverlay(); }
     return;
   }
@@ -2045,6 +2193,7 @@ window.addEventListener('pointerup', e => {
         // ligação entre formas organigrama: sem seta
         const bs = c.b.s ? VI.byId(c.b.s) : null;
         if (bs && D.from && isOrg(D.from) && isOrg(bs)) c.ae = 'none';
+        if (!VI.isElec(D.from) && VI.isElec(bs)) Object.assign(c, VI.WIRE());
         VI.commit(); list.push(c); S.sel = new Set([c.id]); VI.changed();
       }
     } else if (D.fromArrow) VI.autoConnect(D.fromArrow.s, D.fromArrow.dir);
@@ -2326,7 +2475,7 @@ VI.moveShapes = (ss, dx, dy) => {
   ss.forEach(s => { s.x = VI.r2(s.x + dx); s.y = VI.r2(s.y + dy); });
   VI.conns().forEach(c => {
     const inA = !c.a.s || ids.has(c.a.s), inB = !c.b.s || ids.has(c.b.s);
-    if (inA && inB && (c.a.s || c.b.s)) { if (c.mid != null) { const k = VI.connGeom(c).kind; c.mid += ['V', 'VL'].includes(k) ? dy : dx; } }
+    if (inA && inB && (c.a.s || c.b.s)) { if (c.mid != null) { const k = VI.connGeom(c).kind; c.mid += VI.midAxis(k) === 'y' ? dy : dx; } }
   });
 };
 C.fitText = () => {
@@ -2398,7 +2547,7 @@ VI.scaleDrawing = (k, ox, oy, tx, ty) => {
   pg.shapes.forEach(s => { s.x = VI.r2(tx + (s.x - ox) * k); s.y = VI.r2(ty + (s.y - oy) * k); s.w = VI.r2(s.w * k); s.h = VI.r2(s.h * k); s.sw = VI.r2(Math.max(.3, s.sw * k)); VI.scaleText(s, k); if (s.pad) s.pad = VI.r2(s.pad * k); });
   pg.conns.forEach(c => {
     for (const e of ['a', 'b']) if (!c[e].s) { c[e].x = tx + (c[e].x - ox) * k; c[e].y = ty + (c[e].y - oy) * k; }
-    if (c.mid != null) { const kind = VI.connGeom(c).kind; c.mid = VI.r2(['V', 'VL'].includes(kind) ? ty + (c.mid - oy) * k : tx + (c.mid - ox) * k); }
+    if (c.mid != null) { const kind = VI.connGeom(c).kind; c.mid = VI.r2(VI.midAxis(kind) === 'y' ? ty + (c.mid - oy) * k : tx + (c.mid - ox) * k); }
     c.sw = VI.r2(Math.max(.3, c.sw * k)); if (c.fs) c.fs = VI.r2(c.fs * k);
   });
 };
@@ -3082,6 +3231,13 @@ const T2 = (a, b) => b ? [{ r: [{ t: a, b: true }] }, { r: [{ t: b }] }] : [{ r:
 const add = (pg, type, x, y, w, h, text) => { const s = VI.makeShape(type, x, y, w, h); if (text) s.text = Array.isArray(text) ? text : T2(text); pg.shapes.push(s); return s; };
 const link = (pg, a, b, o = {}) => { const c = VI.makeConn({ s: a.id, p: o.pa || null }, { s: b.id, p: o.pb || null }, o); delete c.pa; delete c.pb; pg.conns.push(c); return c; };
 
+const T1 = t => [{ r: [{ t }] }];
+const TL = (...lines) => lines.map((t, i) => ({ r: [{ t, b: i === 0 }] }));
+const sym = (pg, type, x, y, text, w, h) => { const s = VI.makeShape(type, x, y, w, h); if (text) s.text = text; pg.shapes.push(s); return s; };
+const wire = (pg, a, pa, b, pb, o = {}) => { const c = VI.makeConn(a.id ? { s: a.id, p: pa } : a, b.id ? { s: b.id, p: pb } : b, { ...VI.WIRE(), ...o }); pg.conns.push(c); return c; };
+const heading = (pg, t, sub) => { const h = add(pg, 'title', 60, 34, 700, 44, [{ r: [{ t, b: true }] }]); h.align = 'left'; h.fs = VI.fromPt(18); if (sub) { const s2 = add(pg, 'text', 60, 76, 700, 26, [{ r: [{ t: sub }] }]); s2.align = 'left'; s2.fc = '#55635b'; } };
+const block = (pg, a, b) => { const tb = sym(pg, 'titleBlock', 868, 748, TL('ISQAPAVE', a), 300, 72); tb.data = { Desenhou: '', Verificou: '', Data: new Date().toLocaleDateString('pt-PT'), Revisão: '0' }; void b; };
+
 VI.TEMPLATES = [
   { id: 'blank', name: 'Desenho em branco', desc: 'Página A4 horizontal vazia', make: () => build('Desenho1', () => { }) },
   {
@@ -3131,6 +3287,61 @@ VI.TEMPLATES = [
       const s6 = add(pg, 'document', 990, 612, 120, 80, 'Relatório');
       link(pg, s1, s2); link(pg, s2, s3, { pa: [1, .5], pb: [.5, 1] }); link(pg, s3, s4, { label: 'Sim', pa: [1, .5], pb: [.5, 0] }); link(pg, s4, s5); link(pg, s5, s6);
       const tt = add(pg, 'title', 60, 50, 520, 46, [{ r: [{ t: 'Fluxograma interfuncional', b: true }] }]); tt.align = 'left'; tt.fs = VI.fromPt(18);
+    }),
+  },
+  {
+    id: 'unifilar', name: 'Esquema elétrico unifilar', desc: 'Quadro elétrico com disjuntores', make: () => build('Esquema unifilar QE1', (d, pg) => {
+      pg.name = 'Unifilar QE1';
+      heading(pg, 'Esquema unifilar — Quadro elétrico QE1', 'Alimentação trifásica 400/230 V · 50 Hz');
+      const net = add(pg, 'text', 210, 102, 180, 24, T1('Rede 400/230 V')); net.fs = VI.fromPt(9); net.bold = true;
+      const meter = sym(pg, 'q_meter', 270, 130, T1('Contador'));
+      const q0 = sym(pg, 'q_disc', 280, 240, TL('Q0', 'Interruptor geral 40 A'));
+      const id = sym(pg, 'q_rcd', 280, 350, TL('ID', '40 A · 30 mA'));
+      const bus = sym(pg, 'q_bus', 230, 480, T1('Barramento 230 V'), 700, 10);
+      const sup = { x: 300, y: 100 };
+      wire(pg, sup, null, meter, [.5, 0]); wire(pg, meter, [.5, 1], q0, [.5, 0]); wire(pg, q0, [.5, 1], id, [.5, 0]); wire(pg, id, [.5, 1], bus, [.1, .5]);
+      const circ = [['Q1', '10 A', 'Iluminação', '3G1,5 mm²'], ['Q2', '16 A', 'Tomadas', '3G2,5 mm²'], ['Q3', '20 A', 'Ar condicionado', '3G4 mm²'], ['Q4', '16 A', 'Bomba de água', '5G2,5 mm²']];
+      circ.forEach((c, i) => {
+        const px = .2 + i * .2, cx = 230 + 700 * px;
+        const q = sym(pg, 'q_breaker', cx - 20, 560, TL(c[0], c[1]));
+        wire(pg, bus, [VI.r2(px), .5], q, [.5, 0]);
+        if (i === 3) { const m = sym(pg, 'q_motor3', cx - 30, 690, T1('M1')); wire(pg, q, [.5, 1], m, [.5, 0]); }
+        else { wire(pg, q, [.5, 1], { x: cx, y: 700 }); const l = add(pg, 'text', cx - 65, 704, 130, 36, TL(c[2], c[3])); l.fs = VI.fromPt(8); }
+      });
+      const pe = sym(pg, 'q_earthbar', 100, 540, TL('PE', 'Terra de proteção'));
+      wire(pg, bus, [0, .5], pe, [.5, 0], { dash: 'dash' });
+      block(pg, 'Esquema unifilar QE1');
+    }),
+  },
+  {
+    id: 'circuito', name: 'Circuito eletrónico', desc: 'Bateria, interruptor, resistência e LED', make: () => build('Circuito eletrónico', (d, pg) => {
+      pg.name = 'Circuito';
+      heading(pg, 'Circuito eletrónico — indicador LED', 'Símbolos IEC · arraste dos terminais (círculos vermelhos) para desenhar fios');
+      const b = sym(pg, 'e_batt', 200, 200, TL('B1', '9 V'));
+      const s = sym(pg, 'e_sw', 320, 190, T1('S1'));
+      const r = sym(pg, 'e_resistor', 460, 210, TL('R1', '470 Ω'));
+      const led = sym(pg, 'e_led', 600, 190, TL('D1', 'LED vermelho'));
+      wire(pg, b, [1, .5], s, [0, .75]); wire(pg, s, [1, .75], r, [0, .5]); wire(pg, r, [1, .5], led, [0, .6]);
+      wire(pg, led, [1, .6], b, [0, .5], { mid: 340 });
+      const c = sym(pg, 'e_cap', 470, 420, TL('C1', '100 µF'));
+      const g = sym(pg, 'e_gnd', 480, 520, T1('GND'));
+      const j = sym(pg, 'e_junction', 595, 335, null);
+      wire(pg, c, [1, .5], j, [.5, .5]); wire(pg, c, [0, .5], g, [.5, 0], { mid: 440 });
+      block(pg, 'Circuito eletrónico');
+    }),
+  },
+  {
+    id: 'logica', name: 'Circuito lógico', desc: 'Meio somador com portas lógicas', make: () => build('Circuito lógico', (d, pg) => {
+      pg.name = 'Meio somador';
+      heading(pg, 'Circuito lógico — meio somador', 'S = A ⊕ B · C = A · B');
+      const A = sym(pg, 'l_in', 200, 200, T1('A')), B = sym(pg, 'l_in', 200, 300, T1('B'));
+      const X = sym(pg, 'l_xor', 400, 200, T1('U1')), N = sym(pg, 'l_and', 400, 320, T1('U2'));
+      const So = sym(pg, 'l_out', 560, 210, T1('S (soma)')), Co = sym(pg, 'l_out', 560, 330, T1('C (transporte)'));
+      wire(pg, A, [1, .5], X, [0, .25]); wire(pg, A, [1, .5], N, [0, .25], { mid: 300 });
+      wire(pg, B, [1, .5], X, [0, .75], { mid: 320 }); wire(pg, B, [1, .5], N, [0, .75], { mid: 320 });
+      wire(pg, X, [1, .5], So, [0, .5]); wire(pg, N, [1, .5], Co, [0, .5]);
+      sym(pg, 'e_junction', 295, 205, null); sym(pg, 'e_junction', 315, 305, null);
+      block(pg, 'Meio somador');
     }),
   },
   {
@@ -3205,6 +3416,7 @@ C.applyTheme = k => {
   VI.commit(); S.doc.theme = k;
   const ss = VI.selShapes().length ? VI.selShapes() : VI.shapes(), cs = VI.selShapes().length ? VI.selConns() : VI.conns();
   ss.forEach(s => {
+    if (VI.def(s).kind === 'symbol') return;
     if (s.type === 'image' || s.type === 'text' || s.type === 'title') { if (s.type !== 'image') VI.applyTextStyle(s, 'fc', t.text); return; }
     const d = VI.def(s);
     if (d.container) { s.stroke = t.stroke; s.accent = t.fill2; if (s.type === 'container') s.fc = '#ffffff'; else VI.applyTextStyle(s, 'fc', t.text); return; }
@@ -3213,7 +3425,7 @@ C.applyTheme = k => {
     s.fill2 = t.fill2; if (s.stroke !== 'none') s.stroke = t.stroke; if (s.grad === 'radial' && k !== 'isqapave') s.grad = 'linear';
     VI.applyTextStyle(s, 'fc', t.text); s.accent = t.accent;
   });
-  cs.forEach(c => { c.stroke = t.line; });
+  cs.forEach(c => { if (!(VI.isElec(VI.byId(c.a.s)) || VI.isElec(VI.byId(c.b.s)))) c.stroke = t.line; });
   if (k === 'noite') VI.page().bg = '#0d1820'; else if (VI.page().bg === '#0d1820') VI.page().bg = '#ffffff';
   VI.changed(); VI.toast('Tema aplicado: ' + t.name);
 };
@@ -3266,7 +3478,7 @@ VI.shapeThumb = (type, W = 46, H = 34) => {
   const svg = VI.withPage(S.doc || VI.newDoc(), (S.doc || { pages: [] }).pages[0], () => VI.shapeSVG(s, { exp: true, idp: 'th' + type + '_' }));
   return thumbCache[type + W] = `<svg viewBox="${-pad} ${-pad} ${s.w + pad * 2} ${s.h + pad * 2}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet">${svg}</svg>`;
 };
-const lineThumb = it => `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M6 28L40 6" stroke="#38463f" stroke-width="2" ${it.dash ? 'stroke-dasharray="5 3"' : ''}/>${it.arrow !== 'none' ? '<path d="M40 6l-9 2 5 5z" fill="#38463f"/>' : ''}${it.start ? '<path d="M6 28l9-2-5-5z" fill="#38463f"/>' : ''}</svg>`;
+const lineThumb = it => it.wire ? `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M4 26H20V8H42" fill="none" stroke="#111" stroke-width="1.6"/><circle cx="20" cy="26" r="2" fill="#111"/></svg>` : `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M6 28L40 6" stroke="#38463f" stroke-width="2" ${it.dash ? 'stroke-dasharray="5 3"' : ''}/>${it.arrow !== 'none' ? '<path d="M40 6l-9 2 5 5z" fill="#38463f"/>' : ''}${it.start ? '<path d="M6 28l9-2-5-5z" fill="#38463f"/>' : ''}</svg>`;
 const openCats = new Set(JSON.parse(localStorage.getItem('visiq.cats') || '["Básico","Fluxograma","Organigrama"]'));
 const renderStencils = () => {
   const q = $('shapeSearch').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -3274,7 +3486,7 @@ const renderStencils = () => {
   let html = '';
   for (const cat of VI.STENCILS) {
     const items = VI.SHAPES.filter(d => d.cat === cat && !d.hidden && match(d.name));
-    const lines = cat === 'Anotações' ? VI.LINE_ITEMS.filter(i => match(i.name)) : [];
+    const lines = VI.LINE_ITEMS.filter(i => (i.cat || 'Anotações') === cat && match(i.name));
     if (!items.length && !lines.length) continue;
     const open = q || openCats.has(cat);
     html += `<div class="st-cat ${open ? 'open' : ''}" data-cat="${cat}"><button class="st-head">${open ? '▾' : '▸'} ${cat}</button><div class="st-grid">${items.map(d => `<div class="st-item" data-type="${d.type}" title="${esc(d.name)} — arraste para a página">${VI.shapeThumb(d.type)}<span>${esc(d.name)}</span></div>`).join('')}${lines.map(i => `<div class="st-item" data-type="${i.type}" title="${esc(i.name)}">${lineThumb(i)}<span>${esc(i.name)}</span></div>`).join('')}</div></div>`;
@@ -3291,7 +3503,9 @@ VI.insertShapeAt = (type, p, center = true) => {
   if (type.startsWith('@')) {
     const it = VI.LINE_ITEMS.find(i => i.type === type);
     VI.commit();
-    const c = VI.makeConn({ x: VI.r2(p.x - 60), y: VI.r2(p.y + 30) }, { x: VI.r2(p.x + 60), y: VI.r2(p.y - 30) }, { ae: it.arrow, as: it.start || 'none', dash: it.dash || 'solid', route: 'straight' });
+    const c = it.wire
+      ? VI.makeConn({ x: Math.round(p.x / 10) * 10 - 60, y: Math.round(p.y / 10) * 10 }, { x: Math.round(p.x / 10) * 10 + 60, y: Math.round(p.y / 10) * 10 }, VI.WIRE())
+      : VI.makeConn({ x: VI.r2(p.x - 60), y: VI.r2(p.y + 30) }, { x: VI.r2(p.x + 60), y: VI.r2(p.y - 30) }, { ae: it.arrow, as: it.start || 'none', dash: it.dash || 'solid', route: 'straight' });
     VI.conns().push(c); S.sel = new Set([c.id]); VI.changed(); return c;
   }
   const d = VI.SHAPE[type]; if (!d) return;
@@ -3660,6 +3874,7 @@ C.replaceDialog = () => {
 C.help = () => VI.modal('Ajuda — Visio ISQAPAVE', `<div class="help">
   <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma (ou clique outra vez numa forma já selecionada) para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
   <h3>Conectores</h3><ul><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra. Largue perto de um ponto ✕ para colar a esse ponto, ou no meio da forma para ligação dinâmica.</li><li>Selecione um conector para mover as pontas, arrastar o losango amarelo (segmento do meio) e escolher setas no painel Formatar.</li></ul>
+  <h3>Esquemas elétricos e circuitos</h3><ul><li>Categorias <b>Elétrico básico</b>, <b>Circuitos e lógica</b>, <b>Quadro elétrico e controlo</b> e <b>Instalação elétrica (planta)</b> — símbolos IEC.</li><li>Passe o rato sobre um símbolo: os <b>terminais</b> aparecem como círculos vermelhos. Arraste de um terminal até ao terminal de outro símbolo para desenhar um <b>fio</b> em ângulo reto.</li><li>Use <b>Ponto de junção</b> para derivações e <b>Rodar 90°</b> (Dispor) para orientar símbolos — os fios acompanham. Arraste o losango amarelo de um fio para mudar o percurso.</li><li>Escreva a referência e o valor por baixo do símbolo (ex.: R1 · 470 Ω). Disjuntores e restantes símbolos têm <b>Dados da forma</b> (calibre, curva, poder de corte).</li><li>Modelos em Ficheiro › Novo: <b>Esquema elétrico unifilar</b>, <b>Circuito eletrónico</b> e <b>Circuito lógico</b>.</li></ul>
   <h3>Organigramas</h3><ul><li><b>Dispor › Organigrama horizontal / compacto</b> organiza automaticamente as caixas ligadas.</li><li><b>Dados › Criar organigrama de lista</b>: cole uma tabela com id, superior, função e nome.</li><li>Abra os projetos do antigo Organigrama Studio (.json ou .html) e ficheiros Visio (.vsdx) em <b>Ficheiro › Abrir</b>.</li></ul>
   <h3>Atalhos</h3><table class="tbl keys">
   <tr><td>Ctrl+Z / Ctrl+Y</td><td>Desfazer / refazer</td></tr><tr><td>Ctrl+C / X / V / D</td><td>Copiar / cortar / colar / duplicar</td></tr>

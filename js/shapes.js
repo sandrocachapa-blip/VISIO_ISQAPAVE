@@ -137,7 +137,7 @@ VI.makeShape = (type, x, y, w, h) => {
     text: d.text ? d.text() : [{ r: [{ t: '' }] }],
     fill: t.fill, fill2: t.fill2, grad: 'none', stroke: t.stroke, sw: 1.06, dash: 'solid', radius: 10, opacity: 1, shadow: false,
     font: 'Segoe UI', fs: VI.fromPt(10), fc: t.text, bold: false, italic: false, underline: false,
-    align: d.align || 'center', valign: d.valign || 'middle', pad: 5, lh: 1.2, data: {},
+    align: d.align || 'center', valign: d.valign || 'middle', pad: 5, lh: 1.2, data: d.data ? d.data() : {},
   };
   Object.assign(s, d.style ? d.style(t) : {});
   if (d.kind === 'icon') s.fs = VI.fromPt(8);

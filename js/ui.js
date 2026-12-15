@@ -50,6 +50,7 @@ C.applyTheme = k => {
   VI.commit(); S.doc.theme = k;
   const ss = VI.selShapes().length ? VI.selShapes() : VI.shapes(), cs = VI.selShapes().length ? VI.selConns() : VI.conns();
   ss.forEach(s => {
+    if (VI.def(s).kind === 'symbol') return;
     if (s.type === 'image' || s.type === 'text' || s.type === 'title') { if (s.type !== 'image') VI.applyTextStyle(s, 'fc', t.text); return; }
     const d = VI.def(s);
     if (d.container) { s.stroke = t.stroke; s.accent = t.fill2; if (s.type === 'container') s.fc = '#ffffff'; else VI.applyTextStyle(s, 'fc', t.text); return; }
@@ -58,7 +59,7 @@ C.applyTheme = k => {
     s.fill2 = t.fill2; if (s.stroke !== 'none') s.stroke = t.stroke; if (s.grad === 'radial' && k !== 'isqapave') s.grad = 'linear';
     VI.applyTextStyle(s, 'fc', t.text); s.accent = t.accent;
   });
-  cs.forEach(c => { c.stroke = t.line; });
+  cs.forEach(c => { if (!(VI.isElec(VI.byId(c.a.s)) || VI.isElec(VI.byId(c.b.s)))) c.stroke = t.line; });
   if (k === 'noite') VI.page().bg = '#0d1820'; else if (VI.page().bg === '#0d1820') VI.page().bg = '#ffffff';
   VI.changed(); VI.toast('Tema aplicado: ' + t.name);
 };
@@ -111,7 +112,7 @@ VI.shapeThumb = (type, W = 46, H = 34) => {
   const svg = VI.withPage(S.doc || VI.newDoc(), (S.doc || { pages: [] }).pages[0], () => VI.shapeSVG(s, { exp: true, idp: 'th' + type + '_' }));
   return thumbCache[type + W] = `<svg viewBox="${-pad} ${-pad} ${s.w + pad * 2} ${s.h + pad * 2}" width="${W}" height="${H}" preserveAspectRatio="xMidYMid meet">${svg}</svg>`;
 };
-const lineThumb = it => `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M6 28L40 6" stroke="#38463f" stroke-width="2" ${it.dash ? 'stroke-dasharray="5 3"' : ''}/>${it.arrow !== 'none' ? '<path d="M40 6l-9 2 5 5z" fill="#38463f"/>' : ''}${it.start ? '<path d="M6 28l9-2-5-5z" fill="#38463f"/>' : ''}</svg>`;
+const lineThumb = it => it.wire ? `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M4 26H20V8H42" fill="none" stroke="#111" stroke-width="1.6"/><circle cx="20" cy="26" r="2" fill="#111"/></svg>` : `<svg viewBox="0 0 46 34" width="46" height="34"><path d="M6 28L40 6" stroke="#38463f" stroke-width="2" ${it.dash ? 'stroke-dasharray="5 3"' : ''}/>${it.arrow !== 'none' ? '<path d="M40 6l-9 2 5 5z" fill="#38463f"/>' : ''}${it.start ? '<path d="M6 28l9-2-5-5z" fill="#38463f"/>' : ''}</svg>`;
 const openCats = new Set(JSON.parse(localStorage.getItem('visiq.cats') || '["Básico","Fluxograma","Organigrama"]'));
 const renderStencils = () => {
   const q = $('shapeSearch').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -119,7 +120,7 @@ const renderStencils = () => {
   let html = '';
   for (const cat of VI.STENCILS) {
     const items = VI.SHAPES.filter(d => d.cat === cat && !d.hidden && match(d.name));
-    const lines = cat === 'Anotações' ? VI.LINE_ITEMS.filter(i => match(i.name)) : [];
+    const lines = VI.LINE_ITEMS.filter(i => (i.cat || 'Anotações') === cat && match(i.name));
     if (!items.length && !lines.length) continue;
     const open = q || openCats.has(cat);
     html += `<div class="st-cat ${open ? 'open' : ''}" data-cat="${cat}"><button class="st-head">${open ? '▾' : '▸'} ${cat}</button><div class="st-grid">${items.map(d => `<div class="st-item" data-type="${d.type}" title="${esc(d.name)} — arraste para a página">${VI.shapeThumb(d.type)}<span>${esc(d.name)}</span></div>`).join('')}${lines.map(i => `<div class="st-item" data-type="${i.type}" title="${esc(i.name)}">${lineThumb(i)}<span>${esc(i.name)}</span></div>`).join('')}</div></div>`;
@@ -136,7 +137,9 @@ VI.insertShapeAt = (type, p, center = true) => {
   if (type.startsWith('@')) {
     const it = VI.LINE_ITEMS.find(i => i.type === type);
     VI.commit();
-    const c = VI.makeConn({ x: VI.r2(p.x - 60), y: VI.r2(p.y + 30) }, { x: VI.r2(p.x + 60), y: VI.r2(p.y - 30) }, { ae: it.arrow, as: it.start || 'none', dash: it.dash || 'solid', route: 'straight' });
+    const c = it.wire
+      ? VI.makeConn({ x: Math.round(p.x / 10) * 10 - 60, y: Math.round(p.y / 10) * 10 }, { x: Math.round(p.x / 10) * 10 + 60, y: Math.round(p.y / 10) * 10 }, VI.WIRE())
+      : VI.makeConn({ x: VI.r2(p.x - 60), y: VI.r2(p.y + 30) }, { x: VI.r2(p.x + 60), y: VI.r2(p.y - 30) }, { ae: it.arrow, as: it.start || 'none', dash: it.dash || 'solid', route: 'straight' });
     VI.conns().push(c); S.sel = new Set([c.id]); VI.changed(); return c;
   }
   const d = VI.SHAPE[type]; if (!d) return;
@@ -505,6 +508,7 @@ C.replaceDialog = () => {
 C.help = () => VI.modal('Ajuda — Visio ISQAPAVE', `<div class="help">
   <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma (ou clique outra vez numa forma já selecionada) para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
   <h3>Conectores</h3><ul><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra. Largue perto de um ponto ✕ para colar a esse ponto, ou no meio da forma para ligação dinâmica.</li><li>Selecione um conector para mover as pontas, arrastar o losango amarelo (segmento do meio) e escolher setas no painel Formatar.</li></ul>
+  <h3>Esquemas elétricos e circuitos</h3><ul><li>Categorias <b>Elétrico básico</b>, <b>Circuitos e lógica</b>, <b>Quadro elétrico e controlo</b> e <b>Instalação elétrica (planta)</b> — símbolos IEC.</li><li>Passe o rato sobre um símbolo: os <b>terminais</b> aparecem como círculos vermelhos. Arraste de um terminal até ao terminal de outro símbolo para desenhar um <b>fio</b> em ângulo reto.</li><li>Use <b>Ponto de junção</b> para derivações e <b>Rodar 90°</b> (Dispor) para orientar símbolos — os fios acompanham. Arraste o losango amarelo de um fio para mudar o percurso.</li><li>Escreva a referência e o valor por baixo do símbolo (ex.: R1 · 470 Ω). Disjuntores e restantes símbolos têm <b>Dados da forma</b> (calibre, curva, poder de corte).</li><li>Modelos em Ficheiro › Novo: <b>Esquema elétrico unifilar</b>, <b>Circuito eletrónico</b> e <b>Circuito lógico</b>.</li></ul>
   <h3>Organigramas</h3><ul><li><b>Dispor › Organigrama horizontal / compacto</b> organiza automaticamente as caixas ligadas.</li><li><b>Dados › Criar organigrama de lista</b>: cole uma tabela com id, superior, função e nome.</li><li>Abra os projetos do antigo Organigrama Studio (.json ou .html) e ficheiros Visio (.vsdx) em <b>Ficheiro › Abrir</b>.</li></ul>
   <h3>Atalhos</h3><table class="tbl keys">
   <tr><td>Ctrl+Z / Ctrl+Y</td><td>Desfazer / refazer</td></tr><tr><td>Ctrl+C / X / V / D</td><td>Copiar / cortar / colar / duplicar</td></tr>

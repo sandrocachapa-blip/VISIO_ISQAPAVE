@@ -150,15 +150,18 @@ VI.renderOverlay = () => {
     out.push(`<path d="${line}" class="selconn" stroke-width="${3 * k}"/>`);
     if (selC.length === 1 && !hideHandles) {
       out.push(handle(g.A.x, g.A.y, 'ep:a', c.a.s ? 'glued' : '', 'rect'), handle(g.B.x, g.B.y, 'ep:b', c.b.s ? 'glued' : '', 'rect'));
-      if (g.mid != null && ['V', 'H', 'VL', 'HL'].includes(g.kind) && g.pts.length >= 4) {
-        const i = g.kind === 'V' || g.kind === 'H' ? 1 : 1, p1 = g.pts[i], p2 = g.pts[i + 1];
+      if (g.mid != null && ['V', 'H', 'VL', 'HL', 'V5', 'H5'].includes(g.kind) && g.pts.length >= 4) {
+        const i = g.kind.endsWith('5') ? 2 : 1, p1 = g.pts[i], p2 = g.pts[i + 1];
         if (p1 && p2) out.push(`<rect data-h="mid" class="hd mid" x="${(p1.x + p2.x) / 2 - hs / 2}" y="${(p1.y + p2.y) / 2 - hs / 2}" width="${hs}" height="${hs}" transform="rotate(45 ${(p1.x + p2.x) / 2} ${(p1.y + p2.y) / 2})" stroke-width="${k}"/>`);
       }
     }
   }
   // setas de ligação automática
   const hv = S.hover;
-  if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
+  if (hv && !D && S.tool === 'pointer' && !S.editing && VI.def(hv).kind === 'symbol' && !hv.locked) {
+    // terminais dos símbolos elétricos: arrastar para desenhar um fio
+    VI.portsOf(hv).forEach((p, i) => { const w = VI.portWorld(hv, p); out.push(`<circle data-h="pt:${i}" class="pth" cx="${VI.r2(w.x)}" cy="${VI.r2(w.y)}" r="${VI.r2(4.5 * k)}" stroke-width="${k}"/>`); });
+  } else if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
     const g = 16 * k, a = 6 * k, cx = hv.x + hv.w / 2, cy = hv.y + hv.h / 2;
     const arr = [[cx, hv.y - g, 0, -1], [hv.x + hv.w + g, cy, 1, 0], [cx, hv.y + hv.h + g + (VI.def(hv).kind === 'icon' && VI.hasText(hv) ? 22 : 0), 0, 1], [hv.x - g, cy, -1, 0]];
     arr.forEach(([x, y, dx, dy], i) => out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));

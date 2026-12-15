@@ -1,12 +1,13 @@
 # Visio ISQAPAVE
 
-Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, fluxogramas, fluxogramas interfuncionais, diagramas de rede e TI. Corre no navegador, sem instalação, e grava automaticamente no próprio computador (IndexedDB). Substitui o **Organigrama Studio ISQAPAVE**: os projetos antigos (.json ou o .html com o organigrama incorporado) abrem diretamente.
+Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, fluxogramas, fluxogramas interfuncionais, diagramas de rede e TI, esquemas elétricos e diagramas de circuitos. Corre no navegador, sem instalação, e grava automaticamente no próprio computador (IndexedDB). Substitui o **Organigrama Studio ISQAPAVE**: os projetos antigos (.json ou o .html com o organigrama incorporado) abrem diretamente.
 
 ## Funcionalidades
 
 - **Friso** com separadores Ficheiro, Base, Inserir, Design, Dispor, Dados e Ver.
 - **Painel de formas**: Básico, Fluxograma, Organigrama, Setas, Rede e TI (servidor, router, switch, firewall, NAS, impressora, Wi‑Fi, CCTV, terminal biométrico, UPS, rack…), Anotações e Contentores. Arrastar e largar ou clicar.
 - **Conectores colados** às formas (ângulo reto, reto, curvo), com pontos de ligação, ligação dinâmica, segmento do meio ajustável, setas, rótulos e cantos arredondados.
+- **Esquemas elétricos e circuitos** (símbolos IEC): Elétrico básico (resistências, condensadores, díodos, LED, transístores, MOSFET, amp. operacional, fontes, terra, fusível, interruptores, instrumentos, transformador…), Circuitos e lógica (AND, OR, NOT, NAND, NOR, XOR, XNOR, flip-flop, CI 8/14 pinos), Quadro elétrico e controlo (disjuntor, diferencial, seccionador, contactos NA/NF, bobina, relé térmico, motor trifásico, contador kWh, variador, barramento…) e Instalação elétrica em planta (tomadas, interruptores, pontos de luz, quadro, AC, dados, TV, detetor). Fios desenhados a partir dos terminais.
 - **Ligação automática**: setas azuis à volta da forma criam e ligam a forma seguinte.
 - **Texto rico** diretamente na forma: negrito, itálico, sublinhado, cor e tamanho por trecho.
 - Guias dinâmicas, ajuste à grelha, réguas em mm, rotação, inversão, grupos, bloqueio, ordem, alinhar, distribuir e igualar tamanhos.
@@ -23,6 +24,7 @@ index.html            interface
 css/app.css           estilos
 js/core.js            estado, documento, histórico
 js/shapes.js          biblioteca de formas
+js/electrical.js      símbolos elétricos e de circuitos
 js/text.js            texto rico e quebra de linha
 js/geometry.js        pontos de ligação e encaminhamento dos conectores
 js/render.js          desenho SVG, seleção, réguas

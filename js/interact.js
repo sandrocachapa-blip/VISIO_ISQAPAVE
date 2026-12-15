@@ -6,6 +6,7 @@ let space = false, lastDown = null;
 const TH = 3;
 const ROT_SNAP = 5, GRID_SNAP = 10;
 
+VI.WIRE = () => ({ ae: 'none', as: 'none', stroke: '#111111', sw: VI.r2(VI.fromPt(.75)), route: 'orth' });
 VI.makeConn = (a, b, o = {}) => ({
   id: VI.uid('c'), a, b, route: null, mid: null, stroke: VI.theme().line, sw: VI.r2(VI.fromPt(1)), dash: 'solid',
   as: 'none', ae: 'triangle', asz: 1, label: '', lp: .5, fs: VI.fromPt(8), fc: '#222222', round: false, ...o,
@@ -18,7 +19,8 @@ const tolW = () => 5 / S.view.z;
 function findTarget(p, exclude) {
   const s = VI.shapeAt(p.x, p.y, 6 / S.view.z, exclude);
   if (!s) return null;
-  const port = VI.nearestPort(s, p.x, p.y, 11 / S.view.z);
+  // símbolos elétricos: liga sempre ao terminal mais próximo
+  const port = VI.nearestPort(s, p.x, p.y, VI.isElec(s) ? Infinity : 11 / S.view.z);
   return { shape: s, port };
 }
 const endFromTarget = (t, p) => t ? { s: t.shape.id, p: t.port ? t.port.p : null } : { x: VI.r2(p.x), y: VI.r2(p.y) };
@@ -70,7 +72,7 @@ function startMove(e, p, clickId) {
   }
   const items = VI.shapes().filter(s => ids.has(s.id));
   const freeConns = VI.selConns().filter(c => !c.a.s && !c.b.s);
-  const mids = VI.conns().filter(c => c.mid != null && (c.a.s ? ids.has(c.a.s) : true) && (c.b.s ? ids.has(c.b.s) : true) && (c.a.s || c.b.s)).map(c => ({ c, m: c.mid, axis: ['V', 'VL'].includes(VI.connGeom(c).kind) ? 'y' : 'x' }));
+  const mids = VI.conns().filter(c => c.mid != null && (c.a.s ? ids.has(c.a.s) : true) && (c.b.s ? ids.has(c.b.s) : true) && (c.a.s || c.b.s)).map(c => ({ c, m: c.mid, axis: VI.midAxis(VI.connGeom(c).kind) }));
   if (!items.length && !freeConns.length) return;
   const box = VI.unionBox(items.length ? items : freeConns.map(c => ({ pts: 1, x: Math.min(c.a.x, c.b.x), y: Math.min(c.a.y, c.b.y), w: Math.abs(c.a.x - c.b.x), h: Math.abs(c.a.y - c.b.y) })));
   S.drag = {
@@ -88,7 +90,7 @@ function startResize(e, p, h) {
 function startNewConn(e, p, from, fromPort, fromArrow) {
   const a = from ? { s: from.id, p: fromPort ? fromPort.p : null } : { x: p.x, y: p.y };
   const ae = from && isOrg(from) ? 'none' : 'triangle';
-  const conn = VI.makeConn(a, { x: p.x, y: p.y }, { ae });
+  const conn = VI.makeConn(a, { x: p.x, y: p.y }, VI.isElec(from) ? VI.WIRE() : { ae });
   S.drag = { kind: 'newconn', sx: e.clientX, sy: e.clientY, p0: p, conn, from, fromArrow, exclude: new Set(from ? [from.id] : []) };
 }
 
@@ -97,8 +99,9 @@ function handleDown(h, e, p) {
   if (kind === 'rs') return startResize(e, p, arg);
   if (kind === 'rot') { const s = VI.selShapes()[0]; if (!s) return; const c = VI.center(s); S.drag = { kind: 'rotate', s, c, a0: Math.atan2(p.y - c.y, p.x - c.x), r0: s.rot || 0, sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
   if (kind === 'ep') { const c = VI.selConns()[0]; if (!c) return; S.drag = { kind: 'endpoint', c, end: arg, orig: { ...c[arg] }, sx: e.clientX, sy: e.clientY, commitOnMove: true, exclude: new Set() }; return; }
-  if (kind === 'mid') { const c = VI.selConns()[0]; if (!c) return; const g = VI.connGeom(c); S.drag = { kind: 'mid', c, axis: ['V', 'VL'].includes(g.kind) ? 'y' : 'x', sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
+  if (kind === 'mid') { const c = VI.selConns()[0]; if (!c) return; const g = VI.connGeom(c); S.drag = { kind: 'mid', c, axis: VI.midAxis(g.kind), sx: e.clientX, sy: e.clientY, commitOnMove: true }; return; }
   if (kind === 'ac') { const s = S.hover; if (!s) return; startNewConn(e, p, s, null, { s, dir: +arg }); return; }
+  if (kind === 'pt') { const s = S.hover; if (!s) return; const port = VI.portsOf(s)[+arg]; startNewConn(e, p, s, { p: port }); return; }
 }
 
 /* ---------- pointerdown ---------- */
@@ -118,7 +121,7 @@ svg.addEventListener('pointerdown', e => {
   }
   if (S.tool === 'connector') {
     const s = VI.shapeAt(p.x, p.y, 6 / S.view.z);
-    startNewConn(e, p, s, s ? VI.nearestPort(s, p.x, p.y, 11 / S.view.z) : null); return;
+    startNewConn(e, p, s, s ? VI.nearestPort(s, p.x, p.y, VI.isElec(s) ? Infinity : 11 / S.view.z) : null); return;
   }
   if (S.tool === 'text') {
     const s = VI.shapeAt(p.x, p.y, tol);
@@ -174,7 +177,7 @@ window.addEventListener('pointermove', e => {
     const keep = hv && VI.shapes().includes(hv) && (() => { const b = VI.bbox(hv), g = 30 / S.view.z; return p.x > b.x - g && p.x < b.x + b.w + g && p.y > b.y - g && p.y < b.y + b.h + g + (VI.def(hv).kind === 'icon' ? 22 : 0); })();
     const under = VI.shapeAt(p.x, p.y, tol);
     if (under) hv = under; else if (!keep) hv = null;
-    if (e.target.closest?.('[data-h^="ac"]')) hv = S.hover;
+    if (e.target.closest?.('[data-h^="ac"],[data-h^="pt"]')) hv = S.hover;
     if (hv !== lastHover) { S.hover = hv; lastHover = hv; VI.renderOverlay(); }
     return;
   }
@@ -263,6 +266,7 @@ window.addEventListener('pointerup', e => {
         // ligação entre formas organigrama: sem seta
         const bs = c.b.s ? VI.byId(c.b.s) : null;
         if (bs && D.from && isOrg(D.from) && isOrg(bs)) c.ae = 'none';
+        if (!VI.isElec(D.from) && VI.isElec(bs)) Object.assign(c, VI.WIRE());
         VI.commit(); list.push(c); S.sel = new Set([c.id]); VI.changed();
       }
     } else if (D.fromArrow) VI.autoConnect(D.fromArrow.s, D.fromArrow.dir);

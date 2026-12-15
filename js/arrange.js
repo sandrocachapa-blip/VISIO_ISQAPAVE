@@ -124,7 +124,7 @@ VI.moveShapes = (ss, dx, dy) => {
   ss.forEach(s => { s.x = VI.r2(s.x + dx); s.y = VI.r2(s.y + dy); });
   VI.conns().forEach(c => {
     const inA = !c.a.s || ids.has(c.a.s), inB = !c.b.s || ids.has(c.b.s);
-    if (inA && inB && (c.a.s || c.b.s)) { if (c.mid != null) { const k = VI.connGeom(c).kind; c.mid += ['V', 'VL'].includes(k) ? dy : dx; } }
+    if (inA && inB && (c.a.s || c.b.s)) { if (c.mid != null) { const k = VI.connGeom(c).kind; c.mid += VI.midAxis(k) === 'y' ? dy : dx; } }
   });
 };
 C.fitText = () => {
@@ -196,7 +196,7 @@ VI.scaleDrawing = (k, ox, oy, tx, ty) => {
   pg.shapes.forEach(s => { s.x = VI.r2(tx + (s.x - ox) * k); s.y = VI.r2(ty + (s.y - oy) * k); s.w = VI.r2(s.w * k); s.h = VI.r2(s.h * k); s.sw = VI.r2(Math.max(.3, s.sw * k)); VI.scaleText(s, k); if (s.pad) s.pad = VI.r2(s.pad * k); });
   pg.conns.forEach(c => {
     for (const e of ['a', 'b']) if (!c[e].s) { c[e].x = tx + (c[e].x - ox) * k; c[e].y = ty + (c[e].y - oy) * k; }
-    if (c.mid != null) { const kind = VI.connGeom(c).kind; c.mid = VI.r2(['V', 'VL'].includes(kind) ? ty + (c.mid - oy) * k : tx + (c.mid - ox) * k); }
+    if (c.mid != null) { const kind = VI.connGeom(c).kind; c.mid = VI.r2(VI.midAxis(kind) === 'y' ? ty + (c.mid - oy) * k : tx + (c.mid - ox) * k); }
     c.sw = VI.r2(Math.max(.3, c.sw * k)); if (c.fs) c.fs = VI.r2(c.fs * k);
   });
 };

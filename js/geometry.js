@@ -45,10 +45,12 @@ VI.portWorld = (s, p) => {
   // formas de ícone: a ligação de baixo começa por baixo do rótulo
   if (p[1] === 1 && VI.def(s).kind === 'icon' && VI.hasText(s)) ly += VI.layoutText(s).total + 4;
   const pt = VI.toWorld(s, p[0] * s.w, ly);
-  let dir = sideDir(p[0], p[1]);
+  const dd = [[p[0] * s.w, -1, 0], [(1 - p[0]) * s.w, 1, 0], [p[1] * s.h, 0, -1], [(1 - p[1]) * s.h, 0, 1]].sort((a, b) => a[0] - b[0])[0];
+  let dir = { x: dd[1], y: dd[2] };
   if (s.flipH) dir.x = -dir.x;
   if (s.flipV) dir.y = -dir.y;
   dir = VI.rotVec(dir, s.rot || 0);
+  if ((p[0] === .5 && p[1] === .5) || VI.def(s).autoDir) return { x: pt.x, y: pt.y, dir: null };
   return { x: pt.x, y: pt.y, dir: { x: Math.round(dir.x * 1000) / 1000, y: Math.round(dir.y * 1000) / 1000 } };
 };
 
@@ -101,6 +103,7 @@ const refOf = (c, which) => {
   return VI.center(s);
 };
 
+VI.midAxis = kind => ['V', 'VL', 'H5'].includes(kind) ? 'y' : 'x';
 /* encaminhamento ortogonal */
 function orth(p, ds, q, de, mid) {
   const G = 18;
@@ -111,20 +114,16 @@ function orth(p, ds, q, de, mid) {
   if (V(ds) && V(de)) {
     let y;
     const facing = ds.y * (q.y - p.y) > 0 && de.y * (p.y - q.y) > 0;
-    if (mid != null) y = mid;
-    else if (facing) y = (p.y + q.y) / 2;
-    else if (ds.y === de.y) y = ds.y > 0 ? Math.max(p.y, q.y) + G : Math.min(p.y, q.y) - G;
-    else { const y1 = p.y + ds.y * G, y2 = q.y + de.y * G, x = (p.x + q.x) / 2; return { pts: [p, { x: p.x, y: y1 }, { x, y: y1 }, { x, y: y2 }, { x: q.x, y: y2 }, q], kind: 'V5' }; }
+    if (!facing && ds.y !== de.y) { const y1 = p.y + ds.y * G, y2 = q.y + de.y * G, x = mid ?? (Math.abs(p.x - q.x) < 1 ? p.x + 40 : (p.x + q.x) / 2); return { pts: [p, { x: p.x, y: y1 }, { x, y: y1 }, { x, y: y2 }, { x: q.x, y: y2 }, q], kind: 'V5', mid: x }; }
+    y = mid != null ? mid : facing ? (p.y + q.y) / 2 : ds.y > 0 ? Math.max(p.y, q.y) + G : Math.min(p.y, q.y) - G;
     pts = [p, { x: p.x, y }, { x: q.x, y }, q];
     return { pts, kind: 'V', mid: y };
   }
   if (H(ds) && H(de)) {
     let x;
     const facing = ds.x * (q.x - p.x) > 0 && de.x * (p.x - q.x) > 0;
-    if (mid != null) x = mid;
-    else if (facing) x = (p.x + q.x) / 2;
-    else if (ds.x === de.x) x = ds.x > 0 ? Math.max(p.x, q.x) + G : Math.min(p.x, q.x) - G;
-    else { const x1 = p.x + ds.x * G, x2 = q.x + de.x * G, y = (p.y + q.y) / 2; return { pts: [p, { x: x1, y: p.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: q.y }, q], kind: 'H5' }; }
+    if (!facing && ds.x !== de.x) { const x1 = p.x + ds.x * G, x2 = q.x + de.x * G, y = mid ?? (Math.abs(p.y - q.y) < 1 ? p.y + 40 : (p.y + q.y) / 2); return { pts: [p, { x: x1, y: p.y }, { x: x1, y }, { x: x2, y }, { x: x2, y: q.y }, q], kind: 'H5', mid: y }; }
+    x = mid != null ? mid : facing ? (p.x + q.x) / 2 : ds.x > 0 ? Math.max(p.x, q.x) + G : Math.min(p.x, q.x) - G;
     pts = [p, { x, y: p.y }, { x, y: q.y }, q];
     return { pts, kind: 'H', mid: x };
   }
@@ -207,7 +206,8 @@ VI.shapeAt = (x, y, tol = 0, exclude) => {
       continue;
     }
     if (VI.pointInShape(s, x, y, tol)) return s;
-    if (VI.def(s).kind === 'icon') { const l = VI.toLocal(s, x, y); if (l.x > -30 && l.x < s.w + 30 && l.y > s.h && l.y < s.h + 22 && VI.hasText(s)) return s; }
+    const kd = VI.def(s).kind;
+    if ((kd === 'icon' || kd === 'symbol') && VI.hasText(s)) { const l = VI.toLocal(s, x, y), tb = VI.textBox(s); if (l.x > tb.x && l.x < tb.x + tb.w && l.y > tb.y && l.y < tb.y + tb.h) return s; }
   }
   return null;
 };

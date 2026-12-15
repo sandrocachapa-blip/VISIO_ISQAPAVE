@@ -12,6 +12,13 @@ const T2 = (a, b) => b ? [{ r: [{ t: a, b: true }] }, { r: [{ t: b }] }] : [{ r:
 const add = (pg, type, x, y, w, h, text) => { const s = VI.makeShape(type, x, y, w, h); if (text) s.text = Array.isArray(text) ? text : T2(text); pg.shapes.push(s); return s; };
 const link = (pg, a, b, o = {}) => { const c = VI.makeConn({ s: a.id, p: o.pa || null }, { s: b.id, p: o.pb || null }, o); delete c.pa; delete c.pb; pg.conns.push(c); return c; };
 
+const T1 = t => [{ r: [{ t }] }];
+const TL = (...lines) => lines.map((t, i) => ({ r: [{ t, b: i === 0 }] }));
+const sym = (pg, type, x, y, text, w, h) => { const s = VI.makeShape(type, x, y, w, h); if (text) s.text = text; pg.shapes.push(s); return s; };
+const wire = (pg, a, pa, b, pb, o = {}) => { const c = VI.makeConn(a.id ? { s: a.id, p: pa } : a, b.id ? { s: b.id, p: pb } : b, { ...VI.WIRE(), ...o }); pg.conns.push(c); return c; };
+const heading = (pg, t, sub) => { const h = add(pg, 'title', 60, 34, 700, 44, [{ r: [{ t, b: true }] }]); h.align = 'left'; h.fs = VI.fromPt(18); if (sub) { const s2 = add(pg, 'text', 60, 76, 700, 26, [{ r: [{ t: sub }] }]); s2.align = 'left'; s2.fc = '#55635b'; } };
+const block = (pg, a, b) => { const tb = sym(pg, 'titleBlock', 868, 748, TL('ISQAPAVE', a), 300, 72); tb.data = { Desenhou: '', Verificou: '', Data: new Date().toLocaleDateString('pt-PT'), Revisão: '0' }; void b; };
+
 VI.TEMPLATES = [
   { id: 'blank', name: 'Desenho em branco', desc: 'Página A4 horizontal vazia', make: () => build('Desenho1', () => { }) },
   {
@@ -61,6 +68,61 @@ VI.TEMPLATES = [
       const s6 = add(pg, 'document', 990, 612, 120, 80, 'Relatório');
       link(pg, s1, s2); link(pg, s2, s3, { pa: [1, .5], pb: [.5, 1] }); link(pg, s3, s4, { label: 'Sim', pa: [1, .5], pb: [.5, 0] }); link(pg, s4, s5); link(pg, s5, s6);
       const tt = add(pg, 'title', 60, 50, 520, 46, [{ r: [{ t: 'Fluxograma interfuncional', b: true }] }]); tt.align = 'left'; tt.fs = VI.fromPt(18);
+    }),
+  },
+  {
+    id: 'unifilar', name: 'Esquema elétrico unifilar', desc: 'Quadro elétrico com disjuntores', make: () => build('Esquema unifilar QE1', (d, pg) => {
+      pg.name = 'Unifilar QE1';
+      heading(pg, 'Esquema unifilar — Quadro elétrico QE1', 'Alimentação trifásica 400/230 V · 50 Hz');
+      const net = add(pg, 'text', 210, 102, 180, 24, T1('Rede 400/230 V')); net.fs = VI.fromPt(9); net.bold = true;
+      const meter = sym(pg, 'q_meter', 270, 130, T1('Contador'));
+      const q0 = sym(pg, 'q_disc', 280, 240, TL('Q0', 'Interruptor geral 40 A'));
+      const id = sym(pg, 'q_rcd', 280, 350, TL('ID', '40 A · 30 mA'));
+      const bus = sym(pg, 'q_bus', 230, 480, T1('Barramento 230 V'), 700, 10);
+      const sup = { x: 300, y: 100 };
+      wire(pg, sup, null, meter, [.5, 0]); wire(pg, meter, [.5, 1], q0, [.5, 0]); wire(pg, q0, [.5, 1], id, [.5, 0]); wire(pg, id, [.5, 1], bus, [.1, .5]);
+      const circ = [['Q1', '10 A', 'Iluminação', '3G1,5 mm²'], ['Q2', '16 A', 'Tomadas', '3G2,5 mm²'], ['Q3', '20 A', 'Ar condicionado', '3G4 mm²'], ['Q4', '16 A', 'Bomba de água', '5G2,5 mm²']];
+      circ.forEach((c, i) => {
+        const px = .2 + i * .2, cx = 230 + 700 * px;
+        const q = sym(pg, 'q_breaker', cx - 20, 560, TL(c[0], c[1]));
+        wire(pg, bus, [VI.r2(px), .5], q, [.5, 0]);
+        if (i === 3) { const m = sym(pg, 'q_motor3', cx - 30, 690, T1('M1')); wire(pg, q, [.5, 1], m, [.5, 0]); }
+        else { wire(pg, q, [.5, 1], { x: cx, y: 700 }); const l = add(pg, 'text', cx - 65, 704, 130, 36, TL(c[2], c[3])); l.fs = VI.fromPt(8); }
+      });
+      const pe = sym(pg, 'q_earthbar', 100, 540, TL('PE', 'Terra de proteção'));
+      wire(pg, bus, [0, .5], pe, [.5, 0], { dash: 'dash' });
+      block(pg, 'Esquema unifilar QE1');
+    }),
+  },
+  {
+    id: 'circuito', name: 'Circuito eletrónico', desc: 'Bateria, interruptor, resistência e LED', make: () => build('Circuito eletrónico', (d, pg) => {
+      pg.name = 'Circuito';
+      heading(pg, 'Circuito eletrónico — indicador LED', 'Símbolos IEC · arraste dos terminais (círculos vermelhos) para desenhar fios');
+      const b = sym(pg, 'e_batt', 200, 200, TL('B1', '9 V'));
+      const s = sym(pg, 'e_sw', 320, 190, T1('S1'));
+      const r = sym(pg, 'e_resistor', 460, 210, TL('R1', '470 Ω'));
+      const led = sym(pg, 'e_led', 600, 190, TL('D1', 'LED vermelho'));
+      wire(pg, b, [1, .5], s, [0, .75]); wire(pg, s, [1, .75], r, [0, .5]); wire(pg, r, [1, .5], led, [0, .6]);
+      wire(pg, led, [1, .6], b, [0, .5], { mid: 340 });
+      const c = sym(pg, 'e_cap', 470, 420, TL('C1', '100 µF'));
+      const g = sym(pg, 'e_gnd', 480, 520, T1('GND'));
+      const j = sym(pg, 'e_junction', 595, 335, null);
+      wire(pg, c, [1, .5], j, [.5, .5]); wire(pg, c, [0, .5], g, [.5, 0], { mid: 440 });
+      block(pg, 'Circuito eletrónico');
+    }),
+  },
+  {
+    id: 'logica', name: 'Circuito lógico', desc: 'Meio somador com portas lógicas', make: () => build('Circuito lógico', (d, pg) => {
+      pg.name = 'Meio somador';
+      heading(pg, 'Circuito lógico — meio somador', 'S = A ⊕ B · C = A · B');
+      const A = sym(pg, 'l_in', 200, 200, T1('A')), B = sym(pg, 'l_in', 200, 300, T1('B'));
+      const X = sym(pg, 'l_xor', 400, 200, T1('U1')), N = sym(pg, 'l_and', 400, 320, T1('U2'));
+      const So = sym(pg, 'l_out', 560, 210, T1('S (soma)')), Co = sym(pg, 'l_out', 560, 330, T1('C (transporte)'));
+      wire(pg, A, [1, .5], X, [0, .25]); wire(pg, A, [1, .5], N, [0, .25], { mid: 300 });
+      wire(pg, B, [1, .5], X, [0, .75], { mid: 320 }); wire(pg, B, [1, .5], N, [0, .75], { mid: 320 });
+      wire(pg, X, [1, .5], So, [0, .5]); wire(pg, N, [1, .5], Co, [0, .5]);
+      sym(pg, 'e_junction', 295, 205, null); sym(pg, 'e_junction', 315, 305, null);
+      block(pg, 'Meio somador');
     }),
   },
   {
