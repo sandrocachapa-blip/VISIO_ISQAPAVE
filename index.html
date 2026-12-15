@@ -36,6 +36,7 @@
   <button data-tab="design">Design</button>
   <button data-tab="arrange">Dispor</button>
   <button data-tab="data">Dados</button>
+  <button data-tab="sim" class="rt-sim">⚡ Simular</button>
   <button data-tab="view">Ver</button>
   <span class="rt-spacer"></span>
   <div class="rt-search"><i data-i="search"></i><input id="findBox" placeholder="Procurar no desenho…" aria-label="Procurar texto no desenho"></div>
@@ -220,6 +221,32 @@
     </div><div class="rg-label">Revisão</div></div>
   </div>
 
+  <!-- SIMULAR -->
+  <div class="rpanel" data-panel="sim">
+    <div class="rgroup"><div class="rg-body">
+      <button class="big sim-go" data-cmd="simToggle" id="simToggle"><i data-i="play"></i><span>Iniciar simulação</span></button>
+      <button class="big" data-cmd="simReset"><i data-i="rot0"></i><span>Repor estados</span></button>
+    </div><div class="rg-label">Simulação</div></div>
+    <div class="rgroup"><div class="rg-body col">
+      <label class="sm chk"><input type="checkbox" id="simFlow" checked>Fluxo de corrente</label>
+      <label class="sm chk"><input type="checkbox" id="simVolt" checked>Cores de tensão</label>
+      <label class="sm chk"><input type="checkbox" id="simLabels" checked>Valores nos componentes</label>
+    </div><div class="rg-label">Mostrar</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simCheck"><i data-i="info"></i><span>Verificar circuito</span></button>
+      <button class="big" data-cmd="simTable"><i data-i="table"></i><span>Exportar medições</span></button>
+    </div><div class="rg-label">Análise</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simExample" data-arg="sim-motor"><i data-i="motor"></i><span>Arranque de motor</span></button>
+      <button class="big" data-cmd="simExample" data-arg="sim-led"><i data-i="bulb"></i><span>Circuito LED e lâmpada</span></button>
+      <button class="big" data-cmd="simExample" data-arg="sim-quadro"><i data-i="zap"></i><span>Quadro elétrico</span></button>
+      <button class="big" data-cmd="simExample" data-arg="logica"><i data-i="flowL"></i><span>Lógica digital</span></button>
+    </div><div class="rg-label">Exemplos para testar</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simHelp"><i data-i="help"></i><span>Como simular</span></button>
+    </div><div class="rg-label">Ajuda</div></div>
+  </div>
+
   <!-- VER -->
   <div class="rpanel" data-panel="view">
     <div class="rgroup"><div class="rg-body col">
@@ -267,11 +294,16 @@
           <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9e5" stroke-width="0.6"/></pattern>
           <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gridMinor)"/><path d="M100 0H0V100" fill="none" stroke="#cfd8d2" stroke-width="0.9"/></pattern>
           <filter id="pageShadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#1b3326" flood-opacity=".18"/></filter>
+          <radialGradient id="simGlowY"><stop offset="0" stop-color="#fff7b0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowR"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".35" stop-color="#ff3b30" stop-opacity=".85"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowG"><stop offset="0" stop-color="#d6ffe0"/><stop offset=".35" stop-color="#22c55e" stop-opacity=".85"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowB"><stop offset="0" stop-color="#d6e8ff"/><stop offset=".35" stop-color="#3b82f6" stop-opacity=".85"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
           <filter id="shShadow" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".22"/></filter>
         </defs>
         <g id="viewport">
           <g id="pageLayer"></g>
           <g id="sceneLayer"></g>
+          <g id="simLayer"></g>
           <g id="overlayLayer"></g>
         </g>
       </svg>
@@ -383,6 +415,7 @@
 <script src="js/editor.js"></script>
 <script src="js/interact.js"></script>
 <script src="js/arrange.js"></script>
+<script src="js/sim.js"></script>
 <script src="js/legacy.js"></script>
 <script src="js/vsdx.js"></script>
 <script src="js/io.js"></script>

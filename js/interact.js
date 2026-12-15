@@ -113,6 +113,7 @@ svg.addEventListener('pointerdown', e => {
   svg.focus({ preventScroll: true });
   if (e.button === 1 || space || S.tool === 'pan') { e.preventDefault(); S.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: true }; svg.classList.add('panning'); return; }
   const h = e.target.closest?.('[data-h]');
+  if (S.sim?.on && !h && VI.simDown(e, p)) return;
   if (h) { e.preventDefault(); handleDown(h.dataset.h, e, p); return; }
   const tol = tolW();
   if (S.painter) {
@@ -172,6 +173,7 @@ window.addEventListener('pointermove', e => {
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
+    if (S.sim?.on) svg.classList.toggle('sim-click', !!VI.simHit(p.x, p.y));
     let hv = S.hover;
     const tol = tolW();
     const keep = hv && VI.shapes().includes(hv) && (() => { const b = VI.bbox(hv), g = 30 / S.view.z; return p.x > b.x - g && p.x < b.x + b.w + g && p.y > b.y - g && p.y < b.y + b.h + g + (VI.def(hv).kind === 'icon' ? 22 : 0); })();

@@ -8,6 +8,7 @@ Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, 
 - **Painel de formas**: Básico, Fluxograma, Organigrama, Setas, Rede e TI (servidor, router, switch, firewall, NAS, impressora, Wi‑Fi, CCTV, terminal biométrico, UPS, rack…), Anotações e Contentores. Arrastar e largar ou clicar.
 - **Conectores colados** às formas (ângulo reto, reto, curvo), com pontos de ligação, ligação dinâmica, segmento do meio ajustável, setas, rótulos e cantos arredondados.
 - **Esquemas elétricos e circuitos** (símbolos IEC): Elétrico básico (resistências, condensadores, díodos, LED, transístores, MOSFET, amp. operacional, fontes, terra, fusível, interruptores, instrumentos, transformador…), Circuitos e lógica (AND, OR, NOT, NAND, NOR, XOR, XNOR, flip-flop, CI 8/14 pinos), Quadro elétrico e controlo (disjuntor, diferencial, seccionador, contactos NA/NF, bobina, relé térmico, motor trifásico, contador kWh, variador, barramento…) e Instalação elétrica em planta (tomadas, interruptores, pontos de luz, quadro, AC, dados, TV, detetor). Fios desenhados a partir dos terminais.
+- **Simulação elétrica interativa** (separador ⚡ Simular): análise nodal em regime estacionário com interruptores, botões de pressão, disjuntores/térmicos/fusíveis que disparam, contactores com auto-retenção (bobina e contactos pela mesma referência), lâmpadas e LED que acendem e queimam, motores, voltímetros, amperímetros, contador de energia, transístores e lógica digital (portas, flip-flop D, relógio). Fluxo de corrente animado, cores de tensão, painel de eventos e medições, exportação CSV. Exemplos: arranque de motor, circuito LED e lâmpada, quadro elétrico, meio somador.
 - **Ligação automática**: setas azuis à volta da forma criam e ligam a forma seguinte.
 - **Texto rico** diretamente na forma: negrito, itálico, sublinhado, cor e tamanho por trecho.
 - Guias dinâmicas, ajuste à grelha, réguas em mm, rotação, inversão, grupos, bloqueio, ordem, alinhar, distribuir e igualar tamanhos.
@@ -31,6 +32,7 @@ js/render.js          desenho SVG, seleção, réguas
 js/editor.js          edição de texto na forma
 js/interact.js        rato, teclado, arrastar
 js/arrange.js         comandos e esquema automático
+js/sim.js             simulação elétrica e lógica
 js/legacy.js          conversão do Organigrama Studio
 js/vsdx.js            importação Visio
 js/io.js              gravação, abrir, exportar, CSV

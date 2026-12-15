@@ -255,6 +255,41 @@ button.primary.danger{background:var(--red);border-color:var(--red)!important}
 .open-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:720px}.open-actions button{display:flex;align-items:center;gap:8px;font-size:14px;padding:9px 16px}
 .open-actions p{color:var(--muted);margin:0;line-height:1.5}
 
+/* simulação */
+#ribbonTabs .rt-sim{font-weight:600}
+button.big.sim-go .ico{color:#1fae54}button.big.sim-go.running{background:#fde8e6;border-color:#f3b2ad}button.big.sim-go.running .ico{color:#d63c35}
+body.sim-on #work{box-shadow:inset 0 0 0 3px #f0b44c}
+body.sim-on #canvas.sim-click{cursor:pointer}
+#simLayer{pointer-events:none}
+.sim-volt{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.sim-flow{fill:none;stroke:#ffcc00;stroke-width:2.2;stroke-dasharray:3 9;stroke-linecap:round;animation:simflow 1s linear infinite;filter:drop-shadow(0 0 1.5px #ff9800)}
+@keyframes simflow{to{stroke-dashoffset:-24}}
+.sim-logic{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sim-logic.hi{stroke:#1fae54}.sim-logic.lo{stroke:#9aa4ad;opacity:.6}
+.sim-closed{stroke:#1fae54;stroke-width:3.5;stroke-linecap:round;opacity:.9}
+.sim-hot{fill:#f0b44c;fill-opacity:.08;stroke:#f0b44c;stroke-dasharray:3 3;stroke-width:1}
+.sim-on-dot{fill:#1fae54;stroke:#fff;stroke-width:1.5}.sim-off-dot{fill:#d63c35;stroke:#fff;stroke-width:1.5}
+.sim-glow{mix-blend-mode:multiply}
+.sim-coil{fill:#ff9800;fill-opacity:.35;stroke:#ff9800;stroke-width:1.5}
+.sim-heat{fill:#ff5722;fill-opacity:.18;stroke:none}
+.sim-spin{animation:simspin 1s linear infinite;transform-origin:0 0}
+@keyframes simspin{to{transform:rotate(360deg)}}
+.sim-rot{fill:none;stroke:#1fae54;stroke-width:2.5}.sim-rotk{fill:#1fae54}
+.sim-badge rect{fill:#1f2a24;opacity:.86}.sim-badge text{fill:#fff;font:700 9px Arial,sans-serif}
+.sim-badge.val rect{fill:#ffffff;stroke:#c9d2cd;opacity:.95}.sim-badge.val text{fill:#1f2a24;font-weight:600}
+.sim-badge.lcd rect{fill:#0f2a1b;opacity:1}.sim-badge.lcd text{fill:#7CFFA0;font:700 10px Consolas,monospace}
+.sim-badge.err rect{fill:#d63c35;opacity:1}.sim-badge.ok rect{fill:#e08a00;opacity:1}
+.sim-badge.hi rect{fill:#1fae54;opacity:1}.sim-badge.lo rect{fill:#6b7680;opacity:1}
+.sim-state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 12px 10px;padding:10px 12px;background:#fff8e6;border:1px solid #f3d48c;border-radius:8px}
+.sim-state small{flex-basis:100%;color:#7a5b10;font-size:11.5px}
+.sim-pulse{width:10px;height:10px;border-radius:50%;background:#1fae54;box-shadow:0 0 0 0 rgba(31,174,84,.6);animation:simpulse 1.4s infinite}
+@keyframes simpulse{70%{box-shadow:0 0 0 8px rgba(31,174,84,0)}100%{box-shadow:0 0 0 0 rgba(31,174,84,0)}}
+.sim-events{list-style:none;margin:0;padding:0;font-size:12px;max-height:180px;overflow:auto}
+.sim-events li{padding:4px 0;border-bottom:1px solid #f0f3f1}.sim-events time{color:var(--muted);font-size:10.5px;margin-right:6px}
+.sim-events li.warn{color:#9a5b00}.sim-events li.err{color:#c0392b;font-weight:600}
+.sim-tbl{width:100%;border-collapse:collapse;font-size:11px}.sim-tbl th{text-align:left;color:var(--muted);font-weight:600;padding:3px 2px;border-bottom:1px solid var(--line)}
+.sim-tbl td{padding:3px 2px;border-bottom:1px solid #f0f3f1;white-space:nowrap}.sim-tbl td:first-child{white-space:normal;max-width:90px}
+.sim-tbl tr{cursor:pointer}.sim-tbl tr:hover td{background:var(--hl)}
+.sim-check{padding-left:18px;line-height:1.7}.sim-check .ok{color:#1d7a43}.sim-check .warn{color:#9a5b00}.sim-check .err{color:#c0392b;font-weight:600}
 #printArea{display:none}
 @media print{
   body,html{overflow:visible;height:auto;background:#fff}
@@ -294,6 +329,7 @@ button.primary.danger{background:var(--red);border-color:var(--red)!important}
   <button data-tab="design">Design</button>
   <button data-tab="arrange">Dispor</button>
   <button data-tab="data">Dados</button>
+  <button data-tab="sim" class="rt-sim">⚡ Simular</button>
   <button data-tab="view">Ver</button>
   <span class="rt-spacer"></span>
   <div class="rt-search"><i data-i="search"></i><input id="findBox" placeholder="Procurar no desenho…" aria-label="Procurar texto no desenho"></div>
@@ -478,6 +514,32 @@ button.primary.danger{background:var(--red);border-color:var(--red)!important}
     </div><div class="rg-label">Revisão</div></div>
   </div>
 
+  <!-- SIMULAR -->
+  <div class="rpanel" data-panel="sim">
+    <div class="rgroup"><div class="rg-body">
+      <button class="big sim-go" data-cmd="simToggle" id="simToggle"><i data-i="play"></i><span>Iniciar simulação</span></button>
+      <button class="big" data-cmd="simReset"><i data-i="rot0"></i><span>Repor estados</span></button>
+    </div><div class="rg-label">Simulação</div></div>
+    <div class="rgroup"><div class="rg-body col">
+      <label class="sm chk"><input type="checkbox" id="simFlow" checked>Fluxo de corrente</label>
+      <label class="sm chk"><input type="checkbox" id="simVolt" checked>Cores de tensão</label>
+      <label class="sm chk"><input type="checkbox" id="simLabels" checked>Valores nos componentes</label>
+    </div><div class="rg-label">Mostrar</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simCheck"><i data-i="info"></i><span>Verificar circuito</span></button>
+      <button class="big" data-cmd="simTable"><i data-i="table"></i><span>Exportar medições</span></button>
+    </div><div class="rg-label">Análise</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simExample" data-arg="sim-motor"><i data-i="motor"></i><span>Arranque de motor</span></button>
+      <button class="big" data-cmd="simExample" data-arg="sim-led"><i data-i="bulb"></i><span>Circuito LED e lâmpada</span></button>
+      <button class="big" data-cmd="simExample" data-arg="sim-quadro"><i data-i="zap"></i><span>Quadro elétrico</span></button>
+      <button class="big" data-cmd="simExample" data-arg="logica"><i data-i="flowL"></i><span>Lógica digital</span></button>
+    </div><div class="rg-label">Exemplos para testar</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="simHelp"><i data-i="help"></i><span>Como simular</span></button>
+    </div><div class="rg-label">Ajuda</div></div>
+  </div>
+
   <!-- VER -->
   <div class="rpanel" data-panel="view">
     <div class="rgroup"><div class="rg-body col">
@@ -525,11 +587,16 @@ button.primary.danger{background:var(--red);border-color:var(--red)!important}
           <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9e5" stroke-width="0.6"/></pattern>
           <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gridMinor)"/><path d="M100 0H0V100" fill="none" stroke="#cfd8d2" stroke-width="0.9"/></pattern>
           <filter id="pageShadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#1b3326" flood-opacity=".18"/></filter>
+          <radialGradient id="simGlowY"><stop offset="0" stop-color="#fff7b0" stop-opacity="1"/><stop offset=".35" stop-color="#ffd84a" stop-opacity=".85"/><stop offset="1" stop-color="#ffb300" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowR"><stop offset="0" stop-color="#ffd0d0"/><stop offset=".35" stop-color="#ff3b30" stop-opacity=".85"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowG"><stop offset="0" stop-color="#d6ffe0"/><stop offset=".35" stop-color="#22c55e" stop-opacity=".85"/><stop offset="1" stop-color="#22c55e" stop-opacity="0"/></radialGradient>
+          <radialGradient id="simGlowB"><stop offset="0" stop-color="#d6e8ff"/><stop offset=".35" stop-color="#3b82f6" stop-opacity=".85"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient>
           <filter id="shShadow" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".22"/></filter>
         </defs>
         <g id="viewport">
           <g id="pageLayer"></g>
           <g id="sceneLayer"></g>
+          <g id="simLayer"></g>
           <g id="overlayLayer"></g>
         </g>
       </svg>
@@ -838,6 +905,9 @@ VI.ICONS = {
   folder: 'M2 5h6l2 2h8v9H2z',
   trash: 'M4 5h12M8 5V3h4v2M5 5l1 12h8l1-12',
   plus: 'M10 4v12M4 10h12',
+  play: 'M6 4l10 6-10 6z', stop: 'M5 5h10v10H5z', zap: 'M11 2L4 11h5l-1 7 8-10h-5z',
+  bulb: 'M10 2a6 6 0 00-3.5 10.9V15h7v-2.1A6 6 0 0010 2zM7.5 17.5h5',
+  motor: 'M10 3a7 7 0 110 14 7 7 0 010-14zM7 13V7l3 4 3-4v6',
   edit: 'M4 16l1-4 8-8 3 3-8 8zM12 5l3 3',
 };
 VI.icon = (name, size = 18) => {
@@ -1088,6 +1158,8 @@ add(CL, 'l_vcc', 'Alimentação (+Vcc)', 40, 40, { o: 'M20 40V12M8 12H32' }, [[.
 /* ---------------- Quadro elétrico e controlo ---------------- */
 const QE = 'Quadro elétrico e controlo';
 const QV = { side: true };
+add(QE, 'q_supply', 'Alimentação (rede)', 60, 60, { c: [[30, 24, 20, 'b']], o: 'M30 44V60', t: [[30, 30, '~', 18]] }, [[.5, 1]], QV);
+add(QE, 'q_load', 'Carga (potência)', 60, 60, { b: 'M8 16H52V56H8Z', o: 'M30 0V16M16 46L44 26', k: 'M44 26l-8 1 4 5z' }, [[.5, 0]], QV);
 add(QE, 'q_breaker', 'Disjuntor', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30' }, V2, { ...QV, data: PROT });
 add(QE, 'q_rcd', 'Disjuntor diferencial', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30', d: 'M13 42H34V62', b: 'M28 62H40V72H28Z' }, V2, { ...QV, data: () => ({ ...PROT(), 'Sensibilidade (mA)': '' }) });
 add(QE, 'q_disc', 'Interruptor seccionador', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M14 26H26' }, V2, { ...QV, data: PROT });
@@ -2040,6 +2112,7 @@ svg.addEventListener('pointerdown', e => {
   svg.focus({ preventScroll: true });
   if (e.button === 1 || space || S.tool === 'pan') { e.preventDefault(); S.drag = { kind: 'pan', sx: e.clientX, sy: e.clientY, vx: S.view.x, vy: S.view.y, moved: true }; svg.classList.add('panning'); return; }
   const h = e.target.closest?.('[data-h]');
+  if (S.sim?.on && !h && VI.simDown(e, p)) return;
   if (h) { e.preventDefault(); handleDown(h.dataset.h, e, p); return; }
   const tol = tolW();
   if (S.painter) {
@@ -2099,6 +2172,7 @@ window.addEventListener('pointermove', e => {
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
+    if (S.sim?.on) svg.classList.toggle('sim-click', !!VI.simHit(p.x, p.y));
     let hv = S.hover;
     const tol = tolW();
     const keep = hv && VI.shapes().includes(hv) && (() => { const b = VI.bbox(hv), g = 30 / S.view.z; return p.x > b.x - g && p.x < b.x + b.w + g && p.y > b.y - g && p.y < b.y + b.h + g + (VI.def(hv).kind === 'icon' ? 22 : 0); })();
@@ -2643,6 +2717,526 @@ C.layoutOrg = style => {
   }
   VI.changed();
   VI.toast(`Esquema aplicado a ${all.length} formas`);
+};
+})();
+
+</script>
+<script>
+/* Simulação elétrica interativa: análise nodal (regime estacionário) + lógica digital */
+'use strict';
+(() => {
+const S = VI.state;
+S.sim = { on: false, st: {}, res: null, events: [], opts: { flow: true, volt: true, labels: true }, timer: 0, t0: 0 };
+const SM = S.sim;
+const OPEN = 1e-9, SHORT = 1e3;
+
+/* tipos de simulação: k = modelo, p = parâmetros predefinidos */
+const D = {
+  e_resistor: { k: 'R', p: { R: 1000 } }, e_resistorUS: { k: 'R', p: { R: 1000 } }, e_varres: { k: 'R', p: { R: 1000 } }, e_spk: { k: 'R', p: { R: 8 } },
+  e_pot: { k: 'POT', p: { R: 10000, pos: 50 } },
+  e_cap: { k: 'C', p: { C: 100e-6 } }, e_capPol: { k: 'C', p: { C: 100e-6 } }, e_ind: { k: 'R', p: { R: .05 } },
+  e_diode: { k: 'D', p: { Vf: .7, Imax: 1 } }, e_zener: { k: 'Z', p: { Vf: .7, Vz: 5.1, Imax: .2 } }, e_led: { k: 'LED', p: { Vf: 2, Imax: .03 } },
+  e_npn: { k: 'NPN', p: {} }, e_pnp: { k: 'PNP', p: {} }, e_nmos: { k: 'NMOS', p: { Vth: 2 } },
+  e_batt: { k: 'V', p: { V: 9, Rint: .5 } }, e_battN: { k: 'V', p: { V: 12, Rint: .1 } }, e_vdc: { k: 'V', p: { V: 12, Rint: .02 } }, e_vac: { k: 'V', p: { V: 230, Rint: .05 } },
+  e_isrc: { k: 'I', p: { I: .02 } },
+  e_gnd: { k: 'GND' }, e_chassis: { k: 'GND' }, q_earthbar: { k: 'GND' },
+  e_fuse: { k: 'FUSE', p: { In: 1 } }, q_fuse: { k: 'FUSE', p: { In: 16 } },
+  e_lamp: { k: 'LAMP', p: { Vn: 12, Pn: 5 } }, q_pilot: { k: 'LAMP', p: { Vn: 230, Pn: 2 } },
+  e_motor: { k: 'MOTOR', p: { Vn: 12, Pn: 10 } },
+  e_sw: { k: 'SW', p: {} }, q_disc: { k: 'SW', p: { on: 1 } }, e_push: { k: 'PUSH', p: {} }, e_spdt: { k: 'SPDT', p: {} },
+  e_volt: { k: 'VM' }, e_amp: { k: 'AM' },
+  e_junction: { k: 'NODE' }, e_term: { k: 'NODE' }, q_bus: { k: 'NODE' },
+  e_xfmr: { k: 'W' }, q_xfmr: { k: 'W' }, q_vfd: { k: 'W' }, q_ups: { k: 'W' }, q_meter: { k: 'METER' },
+  q_breaker: { k: 'BRK', p: { In: 16 } }, q_rcd: { k: 'BRK', p: { In: 40 } }, q_thermal: { k: 'BRK', p: { In: 10 } },
+  q_no: { k: 'CONT', p: {} }, q_nc: { k: 'CONT', p: { nc: 1 } }, q_start: { k: 'PUSH', p: {} }, q_stop: { k: 'PUSH', p: { nc: 1 } },
+  q_coil: { k: 'COIL', p: { Vn: 230, Pn: 8 } },
+  q_supply: { k: 'SRC1', p: { V: 230, Rint: .02 } }, q_gen: { k: 'SRC1', p: { V: 230, Rint: .05 } },
+  q_load: { k: 'LOAD1', p: { Vn: 230, Pn: 1000 } }, q_motor3: { k: 'LOAD1', p: { Vn: 230, Pn: 2200 }, motor: 1 },
+  l_and: { k: 'GATE', f: (a, b) => a & b }, l_or: { k: 'GATE', f: (a, b) => a | b }, l_nand: { k: 'GATE', f: (a, b) => 1 - (a & b) }, l_nor: { k: 'GATE', f: (a, b) => 1 - (a | b) },
+  l_xor: { k: 'GATE', f: (a, b) => a ^ b }, l_xnor: { k: 'GATE', f: (a, b) => 1 - (a ^ b) }, l_not: { k: 'GATE1', f: a => 1 - a }, l_buf: { k: 'GATE1', f: a => a },
+  l_dff: { k: 'DFF' }, l_in: { k: 'LIN' }, l_out: { k: 'LOUT' }, l_clock: { k: 'CLK', p: { Hz: 1 } }, l_vcc: { k: 'LVCC' },
+};
+VI.SIMDEF = D;
+const PARAMS = {
+  R: [['R', 'Resistência', 'Ω']], POT: [['R', 'Resistência total', 'Ω'], ['pos', 'Posição do cursor', '%']], C: [['C', 'Capacidade', 'F']],
+  D: [['Vf', 'Tensão direta', 'V'], ['Imax', 'Corrente máxima', 'A']], Z: [['Vf', 'Tensão direta', 'V'], ['Vz', 'Tensão Zener', 'V'], ['Imax', 'Corrente máxima', 'A']], LED: [['Vf', 'Tensão direta', 'V'], ['Imax', 'Corrente máxima', 'A']],
+  V: [['V', 'Tensão', 'V'], ['Rint', 'Resistência interna', 'Ω']], SRC1: [['V', 'Tensão', 'V'], ['Rint', 'Resistência interna', 'Ω']], I: [['I', 'Corrente', 'A']],
+  FUSE: [['In', 'Calibre', 'A']], BRK: [['In', 'Calibre', 'A']], LAMP: [['Vn', 'Tensão nominal', 'V'], ['Pn', 'Potência nominal', 'W']], MOTOR: [['Vn', 'Tensão nominal', 'V'], ['Pn', 'Potência nominal', 'W']],
+  COIL: [['Vn', 'Tensão da bobina', 'V'], ['Pn', 'Consumo', 'W']], LOAD1: [['Vn', 'Tensão nominal', 'V'], ['Pn', 'Potência', 'W']], NMOS: [['Vth', 'Tensão de limiar', 'V']], CLK: [['Hz', 'Frequência', 'Hz']],
+};
+const INTERACTIVE = new Set(['SW', 'PUSH', 'SPDT', 'BRK', 'FUSE', 'CONT', 'LIN', 'POT', 'LED', 'LAMP', 'D', 'Z']);
+const def = s => D[s.type];
+const prm = s => ({ ...(def(s)?.p || {}), ...(s.sim || {}) });
+VI.simParams = prm;
+const kindOf = s => def(s)?.k;
+const ref = s => String(s.data?.['Referência'] || VI.plainText(s).split('\n')[0] || '').trim().split(/\s+/)[0].toUpperCase();
+const label = s => { const t = VI.plainText(s).split('\n').filter(Boolean).join(' · '); return t || VI.def(s).name; };
+const st = s => {
+  if (SM.st[s.id]) return SM.st[s.id];
+  const k = kindOf(s), p = prm(s);
+  return SM.st[s.id] = k === 'SW' ? { closed: !!p.on } : k === 'BRK' ? { closed: true, tripped: false } : k === 'SPDT' ? { pos: 1 } : k === 'CONT' ? { closed: !!p.nc } : {};
+};
+
+/* ---------- formatação ---------- */
+const fmt = (v, u) => {
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a < 1e-9) return '0 ' + u;
+  let k = 1, pre = '';
+  if (a >= 1e6) { k = 1e-6; pre = 'M'; } else if (a >= 1e3) { k = 1e-3; pre = 'k'; } else if (a < 1e-3) { k = 1e6; pre = 'µ'; } else if (a < 1) { k = 1e3; pre = 'm'; }
+  const x = v * k, ax = Math.abs(x);
+  return (ax >= 100 ? x.toFixed(0) : ax >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('.', ',') + ' ' + pre + u;
+};
+VI.simFmt = fmt;
+
+/* ---------- rede de nós ---------- */
+function portIndex(c, e, s) {
+  const ports = VI.portsOf(s), p = c[e].p;
+  if (p) { const i = ports.findIndex(q => Math.abs(q[0] - p[0]) < 1e-3 && Math.abs(q[1] - p[1]) < 1e-3); if (i >= 0) return i; }
+  const g = VI.connGeom(c), pt = e === 'a' ? g.A : g.B;
+  let best = 0, bd = Infinity;
+  ports.forEach((q, i) => { const w = VI.portWorld(s, q), d = Math.hypot(w.x - pt.x, w.y - pt.y); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function makeUF() {
+  const par = new Map();
+  const find = k => { if (!par.has(k)) par.set(k, k); let r = k; while (par.get(r) !== r) r = par.get(r); let x = k; while (par.get(x) !== r) { const n = par.get(x); par.set(x, r); x = n; } return r; };
+  const union = (a, b) => { const ra = find(a), rb = find(b); if (ra === rb) return; if (rb === 'GND') par.set(ra, rb); else par.set(rb, ra); };
+  return { find, union };
+}
+const key = (s, i) => s.id + ':' + i;
+
+function buildNet() {
+  const shapes = VI.shapes().filter(def);
+  const A = makeUF(), Dg = makeUF();
+  for (const s of shapes) {
+    const k = kindOf(s), n = VI.portsOf(s).length;
+    if (k === 'NODE') for (let i = 1; i < n; i++) { A.union(key(s, 0), key(s, i)); Dg.union(key(s, 0), key(s, i)); }
+    if (k === 'GND') { A.union('GND', key(s, 0)); Dg.union('GND', key(s, 0)); }
+  }
+  const wires = [];
+  for (const c of VI.conns()) {
+    const ends = ['a', 'b'].map(e => { const s = c[e].s ? VI.byId(c[e].s) : null; return s ? key(s, portIndex(c, e, s)) : 'F:' + c.id + e; });
+    wires.push({ c, ka: ends[0], kb: ends[1] });
+    Dg.union(ends[0], ends[1]);
+  }
+  // numeração dos nós analógicos
+  const idx = new Map([['GND', 0]]); let N = 0;
+  const node = k => { const r = A.find(k); if (!idx.has(r)) idx.set(r, ++N); return idx.get(r); };
+  node('GND');
+  shapes.forEach(s => VI.portsOf(s).forEach((_, i) => node(key(s, i))));
+  wires.forEach(w => { w.na = node(w.ka); w.nb = node(w.kb); });
+  return { shapes, wires, node: (s, i) => node(key(s, i)), N: () => N, dnet: (s, i) => Dg.find(key(s, i)), dnetKey: k => Dg.find(k) };
+}
+
+/* ---------- solução (eliminação de Gauss com pivô) ---------- */
+function solve(G, B, N) {
+  const n = N, M = G.map((r, i) => [...r, B[i]]);
+  for (let c = 1; c <= n; c++) {
+    let piv = c, mx = Math.abs(M[c][c]);
+    for (let r = c + 1; r <= n; r++) if (Math.abs(M[r][c]) > mx) { mx = Math.abs(M[r][c]); piv = r; }
+    if (mx < 1e-30) continue;
+    if (piv !== c) [M[c], M[piv]] = [M[piv], M[c]];
+    for (let r = c + 1; r <= n; r++) {
+      const f = M[r][c] / M[c][c]; if (!f) continue;
+      for (let k = c; k <= n + 1; k++) M[r][k] -= f * M[c][k];
+    }
+  }
+  const V = new Array(n + 1).fill(0);
+  for (let r = n; r >= 1; r--) { let s = M[r][n + 1]; for (let k = r + 1; k <= n; k++) s -= M[r][k] * V[k]; V[r] = Math.abs(M[r][r]) > 1e-30 ? s / M[r][r] : 0; }
+  return V;
+}
+
+/* ---------- simulação analógica ---------- */
+function analog(net) {
+  const { shapes, wires } = net, N = net.N();
+  const coilOn = {};
+  shapes.filter(s => kindOf(s) === 'COIL').forEach(s => { const r = ref(s); if (r) coilOn[r] = coilOn[r] || !!st(s).on; });
+  const hasCoil = r => shapes.some(s => kindOf(s) === 'COIL' && ref(s) === r);
+  let V = new Array(N + 1).fill(0), els = [];
+  const n = net.node;
+  for (let iter = 0; iter < 80; iter++) {
+    const G = Array.from({ length: N + 1 }, () => new Array(N + 1).fill(0)), B = new Array(N + 1).fill(0);
+    els = [];
+    const el = (s, a, b, g, j = 0, tag) => { els.push({ s, a, b, g, j, tag }); if (a) G[a][a] += g; if (b) G[b][b] += g; if (a && b) { G[a][b] -= g; G[b][a] -= g; } if (j) { if (a) B[a] += j; if (b) B[b] -= j; } };
+    for (let i = 1; i <= N; i++) G[i][i] += 1e-9; // gmin
+    for (const w of wires) el(null, w.na, w.nb, SHORT, 0, { wire: w });
+    for (const s of shapes) {
+      const k = kindOf(s), p = prm(s), z = st(s);
+      switch (k) {
+        case 'R': el(s, n(s, 0), n(s, 1), 1 / Math.max(1e-3, p.R)); break;
+        case 'POT': { const pos = VI.clamp(p.pos, 0, 100) / 100; el(s, n(s, 0), n(s, 2), 1 / Math.max(1e-3, p.R * pos), 0, { part: 1 }); el(s, n(s, 2), n(s, 1), 1 / Math.max(1e-3, p.R * (1 - pos)), 0, { part: 2 }); break; }
+        case 'C': el(s, n(s, 0), n(s, 1), OPEN); break;
+        case 'W': case 'METER': case 'AM': el(s, n(s, 0), n(s, 1), SHORT); break;
+        case 'VM': el(s, n(s, 0), n(s, 1), 1e-7); break;
+        case 'SW': el(s, n(s, 0), n(s, 1), z.closed ? SHORT : OPEN); break;
+        case 'PUSH': { const c = p.nc ? !z.pressed : !!z.pressed; el(s, n(s, 0), n(s, 1), c ? SHORT : OPEN); break; }
+        case 'SPDT': el(s, n(s, 0), n(s, 1), z.pos === 1 ? SHORT : OPEN); el(s, n(s, 0), n(s, 2), z.pos === 2 ? SHORT : OPEN); break;
+        case 'BRK': el(s, n(s, 0), n(s, 1), z.closed && !z.tripped ? SHORT : OPEN); break;
+        case 'FUSE': el(s, n(s, 0), n(s, 1), z.blown ? OPEN : SHORT); break;
+        case 'CONT': { const r = ref(s), c = r && hasCoil(r) ? (p.nc ? !coilOn[r] : !!coilOn[r]) : z.closed; z.closed = c; el(s, n(s, 0), n(s, 1), c ? SHORT : OPEN); break; }
+        case 'COIL': el(s, n(s, 0), n(s, 1), p.Pn / (p.Vn * p.Vn)); break;
+        case 'LAMP': el(s, n(s, 0), n(s, 1), z.burned ? OPEN : p.Pn / (p.Vn * p.Vn)); break;
+        case 'MOTOR': el(s, n(s, 0), n(s, 1), p.Pn / (p.Vn * p.Vn)); break;
+        case 'LOAD1': el(s, n(s, 0), 0, p.Pn / (p.Vn * p.Vn)); break;
+        case 'V': { const g = 1 / Math.max(1e-4, p.Rint); el(s, n(s, 0), n(s, 1), g, g * p.V, { src: 1 }); break; }
+        case 'SRC1': { const g = 1 / Math.max(1e-4, p.Rint); el(s, n(s, 0), 0, g, g * p.V, { src: 1 }); break; }
+        case 'I': el(s, n(s, 0), n(s, 1), OPEN, p.I, { isrc: 1 }); break;
+        case 'D': case 'LED': case 'Z': {
+          const Ron = k === 'LED' ? 8 : .2;
+          if (z.burned) { el(s, n(s, 0), n(s, 1), OPEN); break; }
+          if (z.on === 'f') el(s, n(s, 0), n(s, 1), 1 / Ron, p.Vf / Ron);
+          else if (z.on === 'r') el(s, n(s, 1), n(s, 0), 1 / Ron, p.Vz / Ron, { rev: 1 });
+          else el(s, n(s, 0), n(s, 1), OPEN);
+          break;
+        }
+        case 'NPN': case 'PNP': {
+          const [bb, cc, ee] = [n(s, 0), n(s, 1), n(s, 2)];
+          if (k === 'NPN') { el(s, bb, ee, z.be ? 1 / 50 : OPEN, z.be ? .7 / 50 : 0, { be: 1 }); el(s, cc, ee, z.on ? 2 : OPEN, 0, { ce: 1 }); }
+          else { el(s, ee, bb, z.be ? 1 / 50 : OPEN, z.be ? .7 / 50 : 0, { be: 1 }); el(s, ee, cc, z.on ? 2 : OPEN, 0, { ce: 1 }); }
+          break;
+        }
+        case 'NMOS': el(s, n(s, 1), n(s, 2), z.on ? 10 : OPEN, 0, { ds: 1 }); el(s, n(s, 0), n(s, 2), OPEN); break;
+      }
+    }
+    V = solve(G, B, N);
+    const I = e => e.g * (V[e.a] - V[e.b]) - e.j;
+    // atualizar elementos não lineares
+    let changed = false;
+    for (const s of shapes) {
+      const k = kindOf(s), p = prm(s), z = st(s);
+      const mine = els.filter(e => e.s === s);
+      if (k === 'D' || k === 'LED' || k === 'Z') {
+        if (z.burned) continue;
+        const va = V[n(s, 0)], vk = V[n(s, 1)], e = mine[0], cur = I(e);
+        let nx = z.on || '';
+        if (nx === 'f' && cur < 0) nx = '';
+        else if (nx === 'r' && cur < 0) nx = '';
+        else if (!nx && va - vk > p.Vf + 1e-6) nx = 'f';
+        else if (!nx && k === 'Z' && vk - va > p.Vz + 1e-6) nx = 'r';
+        if (nx !== (z.on || '')) { z.on = nx; changed = true; }
+      } else if (k === 'NPN' || k === 'PNP') {
+        const be = mine.find(e => e.tag?.be), ib = I(be);
+        const vbe = k === 'NPN' ? V[n(s, 0)] - V[n(s, 2)] : V[n(s, 2)] - V[n(s, 0)];
+        let nbe = z.be ? ib > 0 : vbe > .7, non = nbe && ib > 1e-5;
+        if (!!z.be !== nbe || !!z.on !== non) { z.be = nbe; z.on = non; changed = true; }
+      } else if (k === 'NMOS') {
+        const on = V[n(s, 0)] - V[n(s, 2)] > p.Vth;
+        if (!!z.on !== on) { z.on = on; changed = true; }
+      } else if (k === 'COIL') {
+        const v = Math.abs(V[n(s, 0)] - V[n(s, 1)]), on = z.on ? v > .4 * p.Vn : v > .65 * p.Vn;
+        if (!!z.on !== on) { z.on = on; const r = ref(s); if (r) coilOn[r] = on; changed = true; }
+      }
+    }
+    if (changed) continue;
+    // proteções: dispara a mais sobrecarregada de cada vez (seletividade)
+    let worst = null, wr = 0;
+    for (const s of shapes) {
+      const k = kindOf(s), p = prm(s), z = st(s), e = els.find(x => x.s === s);
+      if (!e) continue;
+      const cur = Math.abs(I(e));
+      let r = 0;
+      if (k === 'BRK' && z.closed && !z.tripped) r = cur / (p.In * 1.05);
+      if (k === 'FUSE' && !z.blown) r = cur / (p.In * 1.1);
+      if ((k === 'LED' || k === 'D' || k === 'Z') && !z.burned && z.on) r = cur / (p.Imax * 1.6);
+      if (k === 'LAMP' && !z.burned) r = (cur * cur / e.g) / (p.Pn * 1.6);
+      if (r > 1 && r > wr) { wr = r; worst = { s, k, cur }; }
+    }
+    if (!worst) break;
+    const z = st(worst.s), nm = label(worst.s);
+    if (worst.k === 'BRK') { z.tripped = true; event(`⚡ ${nm} disparou (${fmt(worst.cur, 'A')} > ${fmt(prm(worst.s).In, 'A')})`, 'warn'); }
+    else if (worst.k === 'FUSE') { z.blown = true; event(`🔥 ${nm} fundiu (${fmt(worst.cur, 'A')})`, 'warn'); }
+    else { z.burned = true; z.on = ''; event(`💥 ${nm} queimou (${fmt(worst.cur, 'A')})`, 'err'); }
+  }
+  // resultados
+  const I = e => e.g * (V[e.a] - V[e.b]) - e.j;
+  const comp = {}, wireI = new Map();
+  let vmax = 0;
+  for (const e of els) {
+    if (e.tag?.wire) { wireI.set(e.tag.wire.c.id, I(e)); continue; }
+    if (!e.s) continue;
+    const r = comp[e.s.id] ??= { v: 0, i: 0, p: 0 };
+    const v = V[e.a] - V[e.b], i = I(e), pri = e.tag?.ce || e.tag?.ds ? 2 : e.tag?.be ? 0 : 1;
+    r.p += v * i;
+    if (r.pri === undefined || pri > r.pri || (pri === r.pri && Math.abs(i) > Math.abs(r.i))) { r.v = v; r.i = i; r.pri = pri; }
+  }
+  for (const s of shapes) {
+    const k = kindOf(s), p = prm(s);
+    if (k === 'V' || k === 'SRC1') { vmax = Math.max(vmax, Math.abs(p.V)); const r = comp[s.id]; if (r && Math.abs(r.i) > .5 * p.V / Math.max(1e-4, p.Rint)) event(`⚠ Curto-circuito em ${label(s)} (${fmt(Math.abs(r.i), 'A')})`, 'err', true); }
+    if (k === 'SRC1' || k === 'LOAD1') { const r = comp[s.id]; if (r) r.v = V[n(s, 0)]; }
+  }
+  return { V, comp, wireI, vmax: vmax || Math.max(1, ...V.map(Math.abs)), nodeOfWire: w => w };
+}
+
+/* ---------- lógica digital ---------- */
+function digital(net) {
+  const { shapes, wires } = net, val = new Map();
+  const nk = (s, i) => net.dnet(s, i);
+  const get = (s, i) => val.get(nk(s, i)) ?? 0;
+  const gates = shapes.filter(s => ['GATE', 'GATE1', 'DFF', 'LIN', 'CLK', 'LVCC'].includes(kindOf(s)));
+  if (!gates.length && !shapes.some(s => kindOf(s) === 'LOUT')) return null;
+  const drive = () => {
+    let ch = false;
+    const set = (s, i, v) => { const k = nk(s, i); if (val.get(k) !== v) { val.set(k, v); ch = true; } };
+    for (const s of gates) {
+      const k = kindOf(s), z = st(s), f = def(s).f;
+      if (k === 'LIN') set(s, 0, z.v ? 1 : 0);
+      else if (k === 'CLK') set(s, 0, z.v ? 1 : 0);
+      else if (k === 'LVCC') set(s, 0, 1);
+      else if (k === 'GATE') set(s, 2, f(get(s, 0), get(s, 1)));
+      else if (k === 'GATE1') set(s, 1, f(get(s, 0)));
+      else if (k === 'DFF') { set(s, 2, z.q ? 1 : 0); set(s, 3, z.q ? 0 : 1); }
+    }
+    return ch;
+  };
+  for (let i = 0; i < 40 && drive(); i++);
+  // flanco ascendente dos flip-flops
+  let edge = false;
+  for (const s of gates.filter(s => kindOf(s) === 'DFF')) { const z = st(s), c = get(s, 1); if (c && !z.clk) { const d = get(s, 0); if ((z.q || 0) !== d) { z.q = d; edge = true; } } z.clk = c; }
+  if (edge) for (let i = 0; i < 40 && drive(); i++);
+  const wireVal = new Map();
+  for (const w of wires) { const k = net.dnetKey(w.ka); if (val.has(k)) wireVal.set(w.c.id, val.get(k)); }
+  const outs = {};
+  shapes.filter(s => kindOf(s) === 'LOUT').forEach(s => outs[s.id] = get(s, 0));
+  return { wireVal, outs };
+}
+
+/* ---------- eventos ---------- */
+function event(msg, lvl = 'info', once) {
+  if (once && SM.events.some(e => e.msg === msg)) return;
+  SM.events.unshift({ msg, lvl, t: new Date() });
+  SM.events = SM.events.slice(0, 12);
+  if (lvl !== 'info') VI.toast(msg, 3500);
+}
+
+/* ---------- executar ---------- */
+VI.simRun = () => {
+  if (!SM.on) return;
+  try {
+    const net = buildNet();
+    const a = analog(net), d = digital(net);
+    SM.res = { net, a, d };
+  } catch (e) { console.error(e); VI.toast('Simulação: ' + e.message); }
+  VI.renderSim(); VI.emit('simulated');
+};
+let rq = 0;
+const reRun = () => { if (!SM.on || rq) return; rq = requestAnimationFrame(() => { rq = 0; VI.simRun(); }); };
+VI.on('change', reRun);
+VI.on('page', reRun);
+VI.on('doc', () => { if (SM.on) VI.simStop(); });
+VI.on('render', () => { if (SM.on) VI.renderSim(); });
+
+VI.simStart = () => {
+  VI.finishEdit?.(true);
+  SM.on = true; SM.t0 = performance.now(); SM.events = [];
+  document.body.classList.add('sim-on');
+  VI.clearSelection();
+  event('▶ Simulação iniciada');
+  clearInterval(SM.timer);
+  SM.timer = setInterval(() => {
+    const clocks = VI.shapes().filter(s => kindOf(s) === 'CLK'); if (!clocks.length) return;
+    const now = performance.now();
+    let ch = false;
+    clocks.forEach(s => { const z = st(s), half = 500 / Math.max(.1, prm(s).Hz); if (!z.last || now - z.last >= half) { z.v = z.v ? 0 : 1; z.last = now; ch = true; } });
+    if (ch) VI.simRun();
+  }, 50);
+  VI.simRun(); VI.emit('simstate');
+};
+VI.simStop = () => {
+  SM.on = false; clearInterval(SM.timer);
+  document.body.classList.remove('sim-on');
+  $('simLayer').innerHTML = '';
+  VI.requestRender(); VI.emit('simstate'); VI.emit('selection');
+};
+VI.simReset = () => { SM.st = {}; SM.events = []; event('↺ Estados repostos'); VI.simRun(); };
+
+/* ---------- interação ---------- */
+VI.simHit = (x, y) => {
+  const s = VI.shapeAt(x, y, 6 / S.view.z);
+  return s && INTERACTIVE.has(kindOf(s)) ? s : null;
+};
+VI.simDown = (e, p) => {
+  const s = VI.simHit(p.x, p.y); if (!s) return false;
+  const k = kindOf(s), z = st(s), p0 = prm(s), nm = label(s);
+  e.preventDefault();
+  if (k === 'SW') { z.closed = !z.closed; event(`${nm}: ${z.closed ? 'ligado' : 'desligado'}`); }
+  else if (k === 'PUSH') { z.pressed = true; SM.pressed = s.id; }
+  else if (k === 'SPDT') { z.pos = z.pos === 1 ? 2 : 1; event(`${nm}: posição ${z.pos}`); }
+  else if (k === 'BRK') { if (z.tripped) { z.tripped = false; z.closed = true; event(`${nm} rearmado`); } else { z.closed = !z.closed; event(`${nm}: ${z.closed ? 'ligado' : 'desligado'}`); } }
+  else if (k === 'FUSE') { if (z.blown) { z.blown = false; event(`${nm} substituído`); } else return false; }
+  else if (k === 'CONT') { const r = ref(s); if (r && VI.shapes().some(x => kindOf(x) === 'COIL' && ref(x) === r)) { VI.toast(`${nm} é comandado pela bobina ${r}`); return true; } z.closed = !z.closed; }
+  else if (k === 'LIN') { z.v = z.v ? 0 : 1; }
+  else if (k === 'POT') { const pos = ((p0.pos ?? 50) + 25) % 125; s.sim = { ...(s.sim || {}), pos: pos > 100 ? 0 : pos }; event(`${nm}: cursor a ${s.sim.pos}%`); }
+  else if (['LED', 'LAMP', 'D', 'Z'].includes(k)) { if (z.burned) { z.burned = false; event(`${nm} substituído`); } else return false; }
+  VI.simRun();
+  return true;
+};
+VI.simUp = () => { if (!SM.pressed) return; const s = VI.byId(SM.pressed); SM.pressed = null; if (s) { st(s).pressed = false; VI.simRun(); } };
+window.addEventListener('pointerup', () => VI.simUp());
+
+/* ---------- desenho ---------- */
+const bw = text => Math.max(18, text.length * 6.2 + 8);
+/* posição da etiqueta: texto do símbolo à direita → etiqueta por baixo; texto em baixo → etiqueta por cima */
+const badgeAt = (s, text, cls, k = 0) => {
+  const b = VI.bbox(s), tb = VI.textBox(s), w = bw(text);
+  if (tb.x >= s.w - 1 && !s.rot) return badge(b.x + b.w / 2 - w / 2, b.y + b.h + 12 + k * 17, text, cls);
+  return badge(b.x + b.w / 2 - w / 2, b.y - 9 - k * 17, text, cls);
+};
+const badge = (x, y, text, cls = '') => {
+  const w = bw(text);
+  return `<g class="sim-badge ${cls}" transform="translate(${VI.r2(x)} ${VI.r2(y)})"><rect x="0" y="-9" width="${VI.r2(w)}" height="15" rx="3"/><text x="${VI.r2(w / 2)}" y="2.5" text-anchor="middle">${VI.esc(text)}</text></g>`;
+};
+const vColor = (v, vmax) => { const t = VI.clamp(Math.abs(v) / (vmax || 1), 0, 1); return VI.mixHex('#2f6fb5', '#e3352b', t); };
+VI.renderSim = () => {
+  const L = $('simLayer'); if (!L) return;
+  if (!SM.on || !SM.res) { L.innerHTML = ''; return; }
+  const { net, a, d } = SM.res, out = [], o = SM.opts;
+  const n = net.node;
+  // fios
+  for (const w of net.wires) {
+    const c = w.c, g = VI.connGeom(c);
+    let pts = g.curve ? [...Array(17)].map((_, i) => VI.bezierPoint(g.pts, i / 16)) : g.pts;
+    const dv = d?.wireVal.get(c.id);
+    const path = 'M' + pts.map(p => `${VI.r2(p.x)} ${VI.r2(p.y)}`).join('L');
+    if (dv !== undefined) { out.push(`<path d="${path}" class="sim-logic ${dv ? 'hi' : 'lo'}"><title>Lógica: ${dv}</title></path>`); continue; }
+    const v = (a.V[w.na] + a.V[w.nb]) / 2, cur = a.wireI.get(c.id) || 0;
+    if (o.volt && Math.abs(v) > a.vmax * .005) out.push(`<path d="${path}" class="sim-volt" stroke="${vColor(v, a.vmax)}"><title>${fmt(v, 'V')} · ${fmt(Math.abs(cur), 'A')}</title></path>`);
+    if (o.flow && Math.abs(cur) > 1e-5) {
+      const rev = cur < 0 ? 'M' + [...pts].reverse().map(p => `${VI.r2(p.x)} ${VI.r2(p.y)}`).join('L') : path;
+      const dur = VI.clamp(2.4 - Math.log10(Math.abs(cur) * 1000 + 1) * .55, .25, 2.6);
+      out.push(`<path d="${rev}" class="sim-flow" style="animation-duration:${dur.toFixed(2)}s"/>`);
+    }
+  }
+  // componentes
+  for (const s of net.shapes) {
+    const k = kindOf(s), z = st(s), p = prm(s), r = a.comp[s.id], c = VI.center(s), b = VI.bbox(s);
+    const T = i => VI.portWorld(s, VI.portsOf(s)[i]);
+    const bx = b.x + b.w + 4, by = b.y + 8; void bx; void by;
+    const closedLine = (i, j, on) => { const A = T(i), B = T(j); return on ? `<path d="M${A.x} ${A.y}L${B.x} ${B.y}" class="sim-closed"/>` : ''; };
+    switch (k) {
+      case 'SW': case 'PUSH': case 'CONT': case 'BRK': case 'FUSE': {
+        const on = k === 'SW' ? z.closed : k === 'PUSH' ? (p.nc ? !z.pressed : !!z.pressed) : k === 'CONT' ? z.closed : k === 'BRK' ? z.closed && !z.tripped : !z.blown;
+        out.push(closedLine(0, 1, on));
+        if (k === 'BRK' && z.tripped) out.push(badgeAt(s, 'DISPAROU', 'err'));
+        else if (k === 'FUSE' && z.blown) out.push(badgeAt(s, 'FUNDIDO', 'err'));
+        else out.push(`<circle cx="${VI.r2(b.x + b.w)}" cy="${VI.r2(b.y)}" r="4" class="${on ? 'sim-on-dot' : 'sim-off-dot'}"/>`);
+        if (o.labels && on && r && Math.abs(r.i) > 1e-4 && k !== 'FUSE') out.push(badgeAt(s, fmt(Math.abs(r.i), 'A'), 'val'));
+        break;
+      }
+      case 'SPDT': out.push(closedLine(0, z.pos === 2 ? 2 : 1, true)); break;
+      case 'LAMP': {
+        if (z.burned) { out.push(badgeAt(s, 'QUEIMADA', 'err')); break; }
+        const P = r ? Math.abs(r.p) : 0, br = VI.clamp(P / p.Pn, 0, 1.2), R = Math.max(b.w, b.h) * .45;
+        if (br > .02) out.push(`<circle cx="${c.x}" cy="${c.y}" r="${R * (1.6 + br)}" fill="url(#simGlowY)" opacity="${VI.clamp(br, .15, 1)}" class="sim-glow"/>`);
+        if (o.labels && r && br > .02) out.push(badgeAt(s, `${fmt(Math.abs(r.v), 'V')} · ${fmt(P, 'W')}`, 'val'));
+        break;
+      }
+      case 'LED': case 'D': case 'Z': {
+        if (z.burned) { out.push(badgeAt(s, 'QUEIMADO', 'err')); break; }
+        if (k === 'LED' && r && r.i > 1e-4) { const br = VI.clamp(r.i / .02, .15, 1.2); const col = /verde|green/i.test(VI.plainText(s)) ? 'G' : /azul|blue/i.test(VI.plainText(s)) ? 'B' : 'R'; out.push(`<circle cx="${c.x - b.w * .1}" cy="${c.y + b.h * .1}" r="${b.w * (.55 + br * .4)}" fill="url(#simGlow${col})" opacity="${br}" class="sim-glow"/>`); }
+        if (o.labels && r && Math.abs(r.i) > 1e-5) out.push(badgeAt(s, fmt(r.i, 'A'), 'val'));
+        break;
+      }
+      case 'MOTOR': case 'LOAD1': {
+        const P = r ? Math.abs(r.p) : 0, run = P > .15 * p.Pn;
+        if ((k === 'MOTOR' || def(s).motor) && run) { const R = Math.min(b.w, b.h) * .45, cy = k === 'LOAD1' ? b.y + b.h * .62 : c.y; out.push(`<g transform="translate(${c.x} ${cy})"><g class="sim-spin" style="animation-duration:${VI.clamp(1.2 * p.Pn / P, .4, 4).toFixed(2)}s"><path d="M${R} 0A${R} ${R} 0 1 1 0 ${-R}" class="sim-rot"/><path d="M0 ${-R}l6 -4v8z" class="sim-rotk"/></g></g>`); }
+        else if (k === 'LOAD1' && run) out.push(`<rect x="${b.x}" y="${b.y + b.h * .26}" width="${b.w}" height="${b.h * .74}" class="sim-heat"/>`);
+        if (o.labels && r && P > 1e-3) out.push(badgeAt(s, `${fmt(P, 'W')} · ${fmt(Math.abs(r.i), 'A')}`, 'val'));
+        break;
+      }
+      case 'COIL': if (z.on) out.push(`<rect x="${b.x - 3}" y="${b.y + b.h * .32}" width="${b.w + 6}" height="${b.h * .36}" class="sim-coil"/>`, badgeAt(s, 'ATRACADO', 'ok')); break;
+      case 'VM': out.push(badge(c.x - 26, b.y - 6, r ? fmt(r.v, 'V') : '—', 'lcd')); break;
+      case 'AM': out.push(badge(c.x - 26, b.y - 6, r ? fmt(r.i, 'A') : '—', 'lcd')); break;
+      case 'METER': { const v0 = a.V[n(s, 0)], P = r ? Math.abs(v0 * r.i) : 0; out.push(badgeAt(s, `${fmt(P, 'W')} · ${fmt(Math.abs(r?.i || 0), 'A')}`, 'lcd')); break; }
+      case 'V': case 'SRC1': if (o.labels && r) out.push(badgeAt(s, `${fmt(p.V, 'V')} · ${fmt(Math.abs(r.i), 'A')}`, 'val')); break;
+      case 'R': case 'POT': if (o.labels && r && Math.abs(r.i) > 1e-6) out.push(badgeAt(s, `${fmt(Math.abs(r.v), 'V')} · ${fmt(Math.abs(r.i), 'A')}`, 'val')); break;
+      case 'C': if (o.labels && r && Math.abs(r.v) > 1e-3) out.push(badgeAt(s, `carregado ${fmt(Math.abs(r.v), 'V')}`, 'val')); break;
+      case 'NPN': case 'PNP': case 'NMOS': out.push(badgeAt(s, z.on ? 'CONDUZ' : 'CORTE', z.on ? 'ok' : '')); break;
+      case 'LIN': case 'CLK': out.push(badge(b.x - 22, c.y + 1, z.v ? '1' : '0', z.v ? 'hi' : 'lo')); break;
+      case 'LOUT': { const v = d?.outs[s.id]; if (v) out.push(`<circle cx="${b.x + b.w}" cy="${c.y}" r="16" fill="url(#simGlowG)" class="sim-glow"/>`); out.push(badge(b.x + b.w + 6, c.y + 1, v ? '1' : '0', v ? 'hi' : 'lo')); break; }
+      case 'DFF': out.push(badgeAt(s, 'Q=' + (z.q ? 1 : 0), z.q ? 'hi' : 'lo')); break;
+    }
+  }
+  L.innerHTML = out.join('');
+};
+
+/* ---------- painel de resultados ---------- */
+const rows = () => {
+  if (!SM.res) return '';
+  const { a, d, net } = SM.res, list = [];
+  for (const s of net.shapes) {
+    const k = kindOf(s), r = a.comp[s.id], z = st(s);
+    if (['NODE', 'GND', 'W', 'GATE', 'GATE1'].includes(k)) continue;
+    let state = '';
+    if (k === 'SW' || k === 'CONT') state = z.closed ? 'fechado' : 'aberto';
+    if (k === 'BRK') state = z.tripped ? 'disparou' : z.closed ? 'ligado' : 'desligado';
+    if (k === 'FUSE') state = z.blown ? 'fundido' : 'ok';
+    if (k === 'PUSH') state = z.pressed ? 'premido' : 'solto';
+    if (k === 'COIL') state = z.on ? 'atracada' : 'repouso';
+    if (z.burned) state = 'queimado';
+    if (k === 'LIN' || k === 'CLK') state = 'nível ' + (z.v ? 1 : 0);
+    if (k === 'LOUT') state = 'nível ' + (d?.outs[s.id] ?? 0);
+    if (k === 'DFF') state = 'Q = ' + (z.q ? 1 : 0);
+    const sw = ['SW', 'PUSH', 'SPDT', 'BRK', 'FUSE', 'CONT', 'AM', 'METER'].includes(k), vv = k === 'SRC1' || k === 'LOAD1' ? r?.v : r?.v;
+    const P = k === 'METER' ? Math.abs((SM.res.a.V[SM.res.net.node(s, 0)] || 0) * (r?.i || 0)) : r ? Math.abs(r.p) : 0;
+    list.push(`<tr data-sel="${s.id}"><td>${VI.esc(label(s))}</td><td>${r && !sw ? fmt(Math.abs(vv), 'V') : ''}</td><td>${r && Math.abs(r.i) > 1e-7 ? fmt(Math.abs(r.i), 'A') : r ? '0 A' : ''}</td><td>${(!sw || k === 'METER') && P > 1e-6 ? fmt(P, 'W') : ''}</td><td>${state}</td></tr>`);
+  }
+  return list.join('');
+};
+VI.simPaneHTML = () => {
+  const sel = VI.selShapes()[0];
+  let html = `<div class="sim-state"><span class="sim-pulse"></span><b>Em simulação</b><small>Clique nos interruptores, botões, disjuntores e entradas lógicas</small></div>`;
+  if (sel && def(sel)) html += `<details class="fp-sec" open><summary>${VI.esc(label(sel))}</summary><div class="fp-body">${paramFields(sel)}</div></details>`;
+  html += `<details class="fp-sec" open><summary>Eventos</summary><div class="fp-body"><ul class="sim-events">${SM.events.map(e => `<li class="${e.lvl}"><time>${e.t.toLocaleTimeString('pt-PT')}</time>${VI.esc(e.msg)}</li>`).join('') || '<li class="muted">Sem eventos.</li>'}</ul></div></details>`;
+  html += `<details class="fp-sec" open><summary>Medições</summary><div class="fp-body"><table class="sim-tbl"><thead><tr><th>Componente</th><th>V</th><th>I</th><th>P</th><th>Estado</th></tr></thead><tbody>${rows()}</tbody></table></div></details>`;
+  return html;
+};
+const paramFields = s => {
+  const k = kindOf(s), p = prm(s), list = PARAMS[k] || [];
+  if (!list.length) return '<p class="fp-note muted">Sem parâmetros.</p>';
+  return list.map(([key, lbl, u]) => `<label class="fp-row"><span>${lbl}</span><span class="fp-num"><input type="number" data-simk="${key}" value="${p[key]}" step="any"><em>${u}</em></span></label>`).join('') + (k === 'CONT' || k === 'COIL' ? `<p class="fp-note muted">Contactos e bobinas com a mesma referência (1.ª palavra do texto, ex.: K1) funcionam juntos.</p>` : '');
+};
+VI.simFormatSection = s => {
+  if (!def(s)) return '';
+  const k = kindOf(s);
+  if (['NODE', 'GND', 'GATE', 'GATE1', 'LOUT', 'LVCC', 'VM', 'AM', 'W', 'METER'].includes(k) && !PARAMS[k]) return `<details class="fp-sec"><summary>Simulação</summary><div class="fp-body"><p class="fp-note muted">Componente simulado (sem parâmetros).</p></div></details>`;
+  return `<details class="fp-sec" open><summary>Parâmetros de simulação</summary><div class="fp-body">${paramFields(s)}</div></details>`;
+};
+$('fpBody').addEventListener('change', e => {
+  const el = e.target; if (!el.dataset?.simk) return;
+  e.stopImmediatePropagation();
+  const s = VI.selShapes()[0]; if (!s) return;
+  const v = parseFloat(String(el.value).replace(',', '.')); if (!isFinite(v)) return;
+  VI.commit(); s.sim = { ...(s.sim || {}), [el.dataset.simk]: v };
+  // repõe estado de componentes queimados/disparados ao mudar valores
+  const z = SM.st[s.id]; if (z) { delete z.burned; delete z.blown; z.tripped = false; }
+  VI.changed();
+}, true);
+$('fpBody').addEventListener('click', e => { const tr = e.target.closest('[data-sel]'); if (tr) { VI.setSelection([tr.dataset.sel]); } });
+
+/* ---------- verificação ---------- */
+VI.simCheck = () => {
+  const sh = VI.shapes(), sup = sh.filter(def), uns = sh.filter(s => VI.def(s).kind === 'symbol' && !def(s));
+  const net = buildNet(), conn = new Set();
+  net.wires.forEach(w => { conn.add(w.ka); conn.add(w.kb); });
+  const loose = sup.filter(s => !['NODE', 'GND'].includes(kindOf(s)) && VI.portsOf(s).some((_, i) => !conn.has(key(s, i))));
+  const srcs = sup.filter(s => ['V', 'SRC1', 'I'].includes(kindOf(s)));
+  const logic = sup.filter(s => ['LIN', 'CLK', 'LVCC'].includes(kindOf(s)));
+  const items = [];
+  items.push(`<li class="${srcs.length || logic.length ? 'ok' : 'err'}">${srcs.length} fonte(s) de energia${logic.length ? ` e ${logic.length} entrada(s) lógica(s)` : ''}${srcs.length || logic.length ? '' : ' — acrescente uma bateria, fonte ou alimentação da rede'}</li>`);
+  items.push(`<li class="ok">${sup.length} componente(s) simuláveis · ${net.wires.length} fio(s)</li>`);
+  if (loose.length) items.push(`<li class="warn">Terminais sem fio: ${loose.slice(0, 12).map(s => VI.esc(label(s))).join(', ')}${loose.length > 12 ? '…' : ''}</li>`);
+  if (uns.length) items.push(`<li class="warn">Não simulados (só desenho): ${[...new Set(uns.map(s => VI.def(s).name))].join(', ')}</li>`);
+  const coils = sup.filter(s => kindOf(s) === 'COIL').map(ref), conts = sup.filter(s => kindOf(s) === 'CONT');
+  conts.forEach(s => { if (!coils.includes(ref(s))) items.push(`<li class="warn">Contacto «${VI.esc(label(s))}» sem bobina com a mesma referência — funciona como interruptor manual.</li>`); });
+  VI.modal('Verificar circuito', `<ul class="sim-check">${items.join('')}</ul><p class="muted">A simulação calcula o regime estacionário (corrente contínua; fontes CA com o valor eficaz). Condensadores ficam em aberto e bobinas em curto.</p>`);
+};
+VI.simTableCSV = () => {
+  if (!SM.res) VI.simRun();
+  const { a, net } = SM.res || {}; if (!a) return;
+  const lines = ['Componente;Tensão (V);Corrente (A);Potência (W)'];
+  for (const s of net.shapes) { const r = a.comp[s.id]; if (!r) continue; lines.push([label(s), r.v.toFixed(4), r.i.toFixed(6), r.p.toFixed(4)].map(x => String(x).replace('.', ',')).join(';')); }
+  VI.download('﻿' + lines.join('\r\n'), 'medicoes-simulacao.csv', 'text/csv;charset=utf-8');
 };
 })();
 
@@ -3345,6 +3939,79 @@ VI.TEMPLATES = [
     }),
   },
   {
+    id: 'sim-motor', name: 'Simulação: arranque de motor', desc: 'Contactor com auto-retenção (interativo)', make: () => build('Arranque de motor com contactor', (d, pg) => {
+      pg.name = 'Arranque direto';
+      heading(pg, 'Arranque direto de motor com contactor K1', 'Separador ⚡ Simular › Iniciar · carregue em S1 (arranque) e S0 (paragem)');
+      const Y = 20, P = (t, x, y, text, sim, w, h) => { const q = sym(pg, t, x, y + Y, text, w, h); if (sim) q.sim = sim; return q; };
+      const t1 = add(pg, 'text', 90, 112 + Y, 220, 22, T1('Circuito de comando')); t1.bold = true; t1.align = 'left';
+      const t2 = add(pg, 'text', 500, 112 + Y, 220, 22, T1('Circuito de potência')); t2.bold = true; t2.align = 'left';
+      const sup1 = P('q_supply', 100, 140, TL('Rede', '230 V'));
+      const f1 = P('q_fuse', 110, 230, TL('F1', 'Fusível 2 A'), { In: 2 });
+      const s0 = P('q_stop', 110, 340, TL('S0', 'Paragem'));
+      const s1 = P('q_start', 110, 450, TL('S1', 'Arranque'));
+      const k1a = P('q_no', 210, 450, TL('K1', 'auto-retenção'));
+      const k1 = P('q_coil', 110, 570, TL('K1', 'Contactor'), { Vn: 230, Pn: 8 });
+      const g1 = P('e_gnd', 110, 680, T1('N'));
+      const h1 = P('q_pilot', 290, 570, TL('H1', 'Em marcha'));
+      const g2 = P('e_gnd', 290, 680, T1('N'));
+      wire(pg, sup1, [.5, 1], f1, [.5, 0]); wire(pg, f1, [.5, 1], s0, [.5, 0]); wire(pg, s0, [.5, 1], s1, [.5, 0]); wire(pg, s0, [.5, 1], k1a, [.5, 0]);
+      wire(pg, s1, [.5, 1], k1, [.5, 0]); wire(pg, k1a, [.5, 1], k1, [.5, 0]); wire(pg, k1a, [.5, 1], h1, [.5, 0]);
+      wire(pg, k1, [.5, 1], g1, [.5, 0]); wire(pg, h1, [.5, 1], g2, [.5, 0]);
+      const sup2 = P('q_supply', 520, 140, TL('Rede', '230 V'));
+      const q1 = P('q_breaker', 530, 230, TL('Q1', '16 A'), { In: 16 });
+      const k1m = P('q_no', 530, 340, TL('K1', 'contacto principal'));
+      const f2 = P('q_thermal', 530, 450, TL('F2', 'Térmico 10 A'), { In: 10 });
+      const m1 = P('q_motor3', 520, 560, TL('M1', '2,2 kW'), { Vn: 230, Pn: 2200 });
+      wire(pg, sup2, [.5, 1], q1, [.5, 0]); wire(pg, q1, [.5, 1], k1m, [.5, 0]); wire(pg, k1m, [.5, 1], f2, [.5, 0]); wire(pg, f2, [.5, 1], m1, [.5, 0]);
+      const n = add(pg, 'note', 790, 150, 330, 230, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Separador ⚡ Simular › Iniciar simulação.' }] }, { r: [{ t: '2. Carregue em S1: a bobina K1 atraca, o contacto de auto-retenção mantém-na ligada, o motor roda e H1 acende.' }] }, { r: [{ t: '3. Carregue em S0 para parar.' }] }, { r: [{ t: '4. Selecione M1 e mude a potência para 3000 W: o térmico F2 dispara. Clique em F2 para rearmar.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
+    id: 'sim-led', name: 'Simulação: LED e lâmpada', desc: 'Interruptores, fusível e aparelhos de medida', make: () => build('Circuito LED e lâmpada', (d, pg) => {
+      pg.name = 'Circuito de teste';
+      heading(pg, 'Circuito de teste — LED e lâmpada', 'Separador ⚡ Simular › Iniciar · clique em S1 e S2');
+      const b1 = sym(pg, 'e_vdc', 100, 330, TL('B1', '12 V')); b1.sim = { V: 12, Rint: .05 };
+      const f1 = sym(pg, 'e_fuse', 160, 250, TL('F1', '1 A')); f1.sim = { In: 1 };
+      const j1 = sym(pg, 'e_junction', 295, 255, null);
+      const s1 = sym(pg, 'e_sw', 340, 230, T1('S1'));
+      const r1 = sym(pg, 'e_resistor', 460, 250, TL('R1', '470 Ω')); r1.sim = { R: 470 };
+      const d1 = sym(pg, 'e_led', 580, 230, TL('D1', 'LED vermelho'));
+      const j4 = sym(pg, 'e_junction', 715, 255, null);
+      const s2 = sym(pg, 'e_sw', 340, 370, T1('S2'));
+      const l1 = sym(pg, 'e_lamp', 460, 380, TL('L1', '12 V · 5 W'));
+      const a1 = sym(pg, 'e_amp', 580, 380, T1('A1'));
+      const j6 = sym(pg, 'e_junction', 715, 395, null), j5 = sym(pg, 'e_junction', 715, 515, null);
+      const v1 = sym(pg, 'e_volt', 470, 160, T1('V1'));
+      wire(pg, b1, [.5, 0], f1, [0, .5]); wire(pg, f1, [1, .5], j1, [.5, .5]); wire(pg, j1, [.5, .5], s1, [0, .75]); wire(pg, s1, [1, .75], r1, [0, .5]); wire(pg, r1, [1, .5], d1, [0, .6]); wire(pg, d1, [1, .6], j4, [.5, .5]);
+      wire(pg, j1, [.5, .5], s2, [0, .75]); wire(pg, s2, [1, .75], l1, [0, .5]); wire(pg, l1, [1, .5], a1, [0, .5]); wire(pg, a1, [1, .5], j6, [.5, .5]);
+      wire(pg, j4, [.5, .5], j6, [.5, .5]); wire(pg, j6, [.5, .5], j5, [.5, .5]); wire(pg, j5, [.5, .5], b1, [.5, 1]);
+      wire(pg, r1, [0, .5], v1, [0, .5]); wire(pg, r1, [1, .5], v1, [1, .5]);
+      const n = add(pg, 'note', 800, 150, 320, 250, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Simular › Iniciar simulação.' }] }, { r: [{ t: '2. Clique em S1: o LED acende (≈ 21 mA); V1 mede a tensão em R1.' }] }, { r: [{ t: '3. Clique em S2: a lâmpada acende e A1 mede a corrente.' }] }, { r: [{ t: '4. Selecione R1 e mude para 10 Ω: o LED queima. Clique no LED para o substituir.' }] }, { r: [{ t: '5. Mude a lâmpada para 24 W: o fusível F1 funde.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
+    id: 'sim-quadro', name: 'Simulação: quadro elétrico', desc: 'Disjuntores e cargas — teste de sobrecarga', make: () => build('Quadro elétrico — simulação', (d, pg) => {
+      pg.name = 'Quadro QE1';
+      heading(pg, 'Quadro elétrico QE1 — teste de cargas', 'Separador ⚡ Simular › Iniciar · clique nos disjuntores para ligar e desligar circuitos');
+      const sup = sym(pg, 'q_supply', 270, 110, TL('Rede', '230 V'));
+      const mt = sym(pg, 'q_meter', 270, 190, T1('Contador'));
+      const q0 = sym(pg, 'q_breaker', 280, 300, TL('Q0', 'Geral 40 A')); q0.sim = { In: 40 };
+      const id = sym(pg, 'q_rcd', 280, 410, TL('ID', '40 A · 30 mA')); id.sim = { In: 40 };
+      const bus = sym(pg, 'q_bus', 230, 530, T1('Barramento'), 700, 10);
+      wire(pg, sup, [.5, 1], mt, [.5, 0]); wire(pg, mt, [.5, 1], q0, [.5, 0]); wire(pg, q0, [.5, 1], id, [.5, 0]); wire(pg, id, [.5, 1], bus, [.1, .5]);
+      [['Q1', 10, 'Iluminação', 1000], ['Q2', 16, 'Tomadas', 3000], ['Q3', 16, 'Ar condicionado', 2500], ['Q4', 16, 'Forno', 4500]].forEach(([q, In, nm, P], i) => {
+        const px = .3 + i * .2, cx = 230 + 700 * px;
+        const br = sym(pg, 'q_breaker', cx - 20, 580, TL(q, In + ' A')); br.sim = { In };
+        const ld = sym(pg, 'q_load', cx - 30, 700, TL(nm, (P / 1000).toLocaleString('pt-PT') + ' kW')); ld.sim = { Vn: 230, Pn: P };
+        wire(pg, bus, [VI.r2(px), .5], br, [.5, 0]); wire(pg, br, [.5, 1], ld, [.5, 0]);
+      });
+      const n = add(pg, 'note', 790, 130, 330, 230, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Simular › Iniciar simulação: Q4 dispara (4,5 kW / 230 V ≈ 19,6 A > 16 A).' }] }, { r: [{ t: '2. Selecione Q4 e mude o calibre para 25 A, ou reduza a potência do forno; clique em Q4 para rearmar.' }] }, { r: [{ t: '3. Ligue tudo e aumente as cargas: o disjuntor geral Q0 (40 A) dispara.' }] }, { r: [{ t: 'O contador mostra a potência total.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
     id: 'network', name: 'Diagrama de rede', desc: 'Rede de escritório', make: () => build('Diagrama de rede', (d, pg) => {
       pg.name = 'Rede';
       const net = add(pg, 'cloud', 548, 70, 92, 64, 'Internet');
@@ -3549,7 +4216,8 @@ const fpOpen = JSON.parse(localStorage.getItem('visiq.fp') || '{}');
 
 const renderFormat = () => {
   if (!S.doc || !S.opts.format) return;
-  if ($('fpBody').contains(document.activeElement) && document.activeElement.matches('input[type=text],textarea')) return;
+  if ($('fpBody').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return;
+  if (S.sim.on) { $('fpTitle').textContent = 'Simulação'; $('fpBody').innerHTML = VI.simPaneHTML(); return; }
   const ss = VI.selShapes(), cs = VI.selConns(), s = ss[0], c = cs[0];
   let html = '';
   if (s) {
@@ -3571,6 +4239,7 @@ const renderFormat = () => {
       ['left', 'center', 'right'].map(a => `<button data-cmd="alignText" data-arg="${a}" class="${s.align === a ? 'active' : ''}">${VI.icon({ left: 'alLeft', center: 'alCenter', right: 'alRight' }[a], 15)}</button>`).join('') + `</div><div class="fp-btns">` +
       ['top', 'middle', 'bottom'].map(a => `<button data-cmd="vAlign" data-arg="${a}" class="${s.valign === a ? 'active' : ''}">${VI.icon({ top: 'vTop', middle: 'vMid', bottom: 'vBot' }[a], 15)}</button>`).join('') + `<span class="sp"></span><button data-cmd="fitText" title="Ajustar altura ao texto">${VI.icon('fitText', 15)}</button></div>` +
       row('Margem', num('padmm', VI.toMm(s.pad ?? 5), .25, 0, 50, 'mm')) + row('Entrelinha', num('lh', s.lh ?? 1.2, .05, .8, 3, '×')), fpOpen.text ?? true);
+    if (ss.length === 1) html += VI.simFormatSection(s);
     if (ss.length === 1) html += sec('Tamanho e posição',
       `<div class="fp-grid">${row('X', num('xmm', VI.toMm(s.x), .5, '', '', 'mm'))}${row('Y', num('ymm', VI.toMm(s.y), .5, '', '', 'mm'))}${row('Largura', num('wmm', VI.toMm(s.w), .5, 1, '', 'mm'))}${row('Altura', num('hmm', VI.toMm(s.h), .5, 1, '', 'mm'))}</div>` +
       row('Ângulo', num('rot', VI.r2(s.rot || 0), 1, -360, 360, '°')) + chk('locked', s.locked, 'Bloquear posição e tamanho') + (s.type === 'image' ? chk('stretch', s.stretch, 'Esticar imagem') : ''), fpOpen.size ?? true);
@@ -3875,6 +4544,7 @@ C.help = () => VI.modal('Ajuda — Visio ISQAPAVE', `<div class="help">
   <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma (ou clique outra vez numa forma já selecionada) para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
   <h3>Conectores</h3><ul><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra. Largue perto de um ponto ✕ para colar a esse ponto, ou no meio da forma para ligação dinâmica.</li><li>Selecione um conector para mover as pontas, arrastar o losango amarelo (segmento do meio) e escolher setas no painel Formatar.</li></ul>
   <h3>Esquemas elétricos e circuitos</h3><ul><li>Categorias <b>Elétrico básico</b>, <b>Circuitos e lógica</b>, <b>Quadro elétrico e controlo</b> e <b>Instalação elétrica (planta)</b> — símbolos IEC.</li><li>Passe o rato sobre um símbolo: os <b>terminais</b> aparecem como círculos vermelhos. Arraste de um terminal até ao terminal de outro símbolo para desenhar um <b>fio</b> em ângulo reto.</li><li>Use <b>Ponto de junção</b> para derivações e <b>Rodar 90°</b> (Dispor) para orientar símbolos — os fios acompanham. Arraste o losango amarelo de um fio para mudar o percurso.</li><li>Escreva a referência e o valor por baixo do símbolo (ex.: R1 · 470 Ω). Disjuntores e restantes símbolos têm <b>Dados da forma</b> (calibre, curva, poder de corte).</li><li>Modelos em Ficheiro › Novo: <b>Esquema elétrico unifilar</b>, <b>Circuito eletrónico</b> e <b>Circuito lógico</b>.</li></ul>
+  <h3>Simulação</h3><ul><li>Separador <b>⚡ Simular</b> › <b>Iniciar simulação</b>: interruptores, botões e disjuntores passam a ser clicáveis; lâmpadas e LED acendem, motores rodam e os aparelhos de medida mostram valores. Veja <b>Como simular</b> e os exemplos no mesmo separador.</li></ul>
   <h3>Organigramas</h3><ul><li><b>Dispor › Organigrama horizontal / compacto</b> organiza automaticamente as caixas ligadas.</li><li><b>Dados › Criar organigrama de lista</b>: cole uma tabela com id, superior, função e nome.</li><li>Abra os projetos do antigo Organigrama Studio (.json ou .html) e ficheiros Visio (.vsdx) em <b>Ficheiro › Abrir</b>.</li></ul>
   <h3>Atalhos</h3><table class="tbl keys">
   <tr><td>Ctrl+Z / Ctrl+Y</td><td>Desfazer / refazer</td></tr><tr><td>Ctrl+C / X / V / D</td><td>Copiar / cortar / colar / duplicar</td></tr>
@@ -3914,6 +4584,28 @@ $('backstage').addEventListener('click', async e => {
   if (del) { e.stopPropagation(); const id = del.dataset.del; if (id === S.doc?.id) return VI.toast('Não pode eliminar o desenho aberto'); VI.confirm('Eliminar desenho', 'Remover este desenho do navegador? Esta ação não pode ser desfeita.', 'Eliminar', async () => { await VI.dbDeleteDoc(id); renderBackstage(); }); return; }
   const o = e.target.closest('[data-open]');
   if (o) { try { if (o.dataset.open !== S.doc?.id) await VI.openStored(o.dataset.open); C.closeBackstage(); } catch (err) { VI.toast(err.message); } }
+});
+
+/* ---------- simulação ---------- */
+C.simToggle = () => { if (S.sim.on) VI.simStop(); else { C.togglePane('format', true); VI.simStart(); } };
+C.simReset = () => { if (!S.sim.on) VI.simStart(); VI.simReset(); };
+C.simCheck = () => VI.simCheck();
+C.simTable = () => { if (!S.sim.on) VI.simStart(); VI.simTableCSV(); };
+C.simExample = id => { const t = VI.TEMPLATES.find(x => x.id === id); if (!t) return; VI.openDoc(t.make()); setTimeout(() => { C.togglePane('format', true); VI.simStart(); }, 120); };
+C.simHelp = () => VI.modal('Como simular', `<div class="help">
+  <h3>Começar</h3><ul><li>Desenhe o circuito com os símbolos das categorias <b>Elétrico básico</b>, <b>Quadro elétrico e controlo</b> ou <b>Circuitos e lógica</b> e ligue os terminais com fios.</li><li>Carregue em <b>Iniciar simulação</b>. O circuito é calculado em tempo real e volta a ser calculado sempre que muda alguma coisa.</li><li>Ou abra um dos <b>Exemplos para testar</b>.</li></ul>
+  <h3>O que se pode clicar</h3><ul><li><b>Interruptores, seccionadores e comutadores</b>: ligar/desligar.</li><li><b>Botões de pressão</b> (arranque/paragem): ficam premidos enquanto segura o rato.</li><li><b>Disjuntores</b>: ligar/desligar; se dispararem, clique para rearmar.</li><li><b>Fusíveis fundidos, LED e lâmpadas queimados</b>: clique para substituir.</li><li><b>Entradas lógicas</b>: alternar entre 0 e 1. <b>Potenciómetro</b>: muda a posição do cursor.</li></ul>
+  <h3>O que se vê</h3><ul><li>Fios coloridos pela tensão (azul = 0 V, vermelho = tensão máxima) e traços animados no sentido da corrente.</li><li>Lâmpadas e LED acendem com brilho proporcional à potência; motores rodam; bobinas atracadas ficam a laranja.</li><li>Voltímetros, amperímetros e contadores mostram o valor medido. O painel à direita lista eventos e medições de todos os componentes.</li></ul>
+  <h3>Regras úteis</h3><ul><li><b>Contactores</b>: a bobina e os contactos NA/NF com a <b>mesma referência</b> (1.ª palavra do texto, ex.: «K1») funcionam juntos — permite auto-retenção.</li><li><b>Proteções</b>: disjuntores e térmicos disparam acima do calibre; fusíveis fundem; LED queimam acima da corrente máxima. Dispara primeiro o mais sobrecarregado.</li><li>Símbolos de uma só ligação (alimentação da rede, cargas, motor trifásico) ligam-se ao neutro/terra implícito — ideal para esquemas unifilares.</li><li>Altere valores (resistência, tensão, potência, calibre…) no painel <b>Formatar › Parâmetros de simulação</b>, ou selecione o componente durante a simulação.</li><li>É um cálculo de regime estacionário: fontes CA usam o valor eficaz; condensadores ficam em aberto. Use para estudo e verificação, não substitui o projeto por um técnico credenciado.</li></ul></div>`, undefined, true);
+['simFlow', 'simVolt', 'simLabels'].forEach(id => { const k = { simFlow: 'flow', simVolt: 'volt', simLabels: 'labels' }[id]; $(id).onchange = () => { S.sim.opts[k] = $(id).checked; VI.renderSim(); }; });
+let simPaneT = 0;
+VI.on('simulated', () => { clearTimeout(simPaneT); simPaneT = setTimeout(renderFormat, 120); });
+VI.on('simstate', () => {
+  const on = S.sim.on, b = $('simToggle');
+  b.innerHTML = `${VI.icon(on ? 'stop' : 'play', 26)}<span>${on ? 'Parar simulação' : 'Iniciar simulação'}</span>`;
+  b.classList.toggle('running', on);
+  $('stHint').textContent = on ? '⚡ Simulação em curso — clique nos interruptores, botões e disjuntores' : 'Ctrl + roda: zoom · Espaço + arrastar: mover vista';
+  renderFormat();
 });
 
 /* ---------- ligações a eventos ---------- */

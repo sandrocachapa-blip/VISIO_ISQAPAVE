@@ -89,6 +89,8 @@ add(CL, 'l_vcc', 'Alimentação (+Vcc)', 40, 40, { o: 'M20 40V12M8 12H32' }, [[.
 /* ---------------- Quadro elétrico e controlo ---------------- */
 const QE = 'Quadro elétrico e controlo';
 const QV = { side: true };
+add(QE, 'q_supply', 'Alimentação (rede)', 60, 60, { c: [[30, 24, 20, 'b']], o: 'M30 44V60', t: [[30, 30, '~', 18]] }, [[.5, 1]], QV);
+add(QE, 'q_load', 'Carga (potência)', 60, 60, { b: 'M8 16H52V56H8Z', o: 'M30 0V16M16 46L44 26', k: 'M44 26l-8 1 4 5z' }, [[.5, 0]], QV);
 add(QE, 'q_breaker', 'Disjuntor', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30' }, V2, { ...QV, data: PROT });
 add(QE, 'q_rcd', 'Disjuntor diferencial', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M16 22L24 30M24 22L16 30', d: 'M13 42H34V62', b: 'M28 62H40V72H28Z' }, V2, { ...QV, data: () => ({ ...PROT(), 'Sensibilidade (mA)': '' }) });
 add(QE, 'q_disc', 'Interruptor seccionador', 40, 80, { o: 'M20 0V26M20 54V80M20 54L8 30M14 26H26' }, V2, { ...QV, data: PROT });

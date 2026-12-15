@@ -64,6 +64,9 @@ VI.ICONS = {
   folder: 'M2 5h6l2 2h8v9H2z',
   trash: 'M4 5h12M8 5V3h4v2M5 5l1 12h8l1-12',
   plus: 'M10 4v12M4 10h12',
+  play: 'M6 4l10 6-10 6z', stop: 'M5 5h10v10H5z', zap: 'M11 2L4 11h5l-1 7 8-10h-5z',
+  bulb: 'M10 2a6 6 0 00-3.5 10.9V15h7v-2.1A6 6 0 0010 2zM7.5 17.5h5',
+  motor: 'M10 3a7 7 0 110 14 7 7 0 010-14zM7 13V7l3 4 3-4v6',
   edit: 'M4 16l1-4 8-8 3 3-8 8zM12 5l3 3',
 };
 VI.icon = (name, size = 18) => {

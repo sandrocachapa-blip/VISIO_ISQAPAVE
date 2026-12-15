@@ -126,6 +126,79 @@ VI.TEMPLATES = [
     }),
   },
   {
+    id: 'sim-motor', name: 'Simulação: arranque de motor', desc: 'Contactor com auto-retenção (interativo)', make: () => build('Arranque de motor com contactor', (d, pg) => {
+      pg.name = 'Arranque direto';
+      heading(pg, 'Arranque direto de motor com contactor K1', 'Separador ⚡ Simular › Iniciar · carregue em S1 (arranque) e S0 (paragem)');
+      const Y = 20, P = (t, x, y, text, sim, w, h) => { const q = sym(pg, t, x, y + Y, text, w, h); if (sim) q.sim = sim; return q; };
+      const t1 = add(pg, 'text', 90, 112 + Y, 220, 22, T1('Circuito de comando')); t1.bold = true; t1.align = 'left';
+      const t2 = add(pg, 'text', 500, 112 + Y, 220, 22, T1('Circuito de potência')); t2.bold = true; t2.align = 'left';
+      const sup1 = P('q_supply', 100, 140, TL('Rede', '230 V'));
+      const f1 = P('q_fuse', 110, 230, TL('F1', 'Fusível 2 A'), { In: 2 });
+      const s0 = P('q_stop', 110, 340, TL('S0', 'Paragem'));
+      const s1 = P('q_start', 110, 450, TL('S1', 'Arranque'));
+      const k1a = P('q_no', 210, 450, TL('K1', 'auto-retenção'));
+      const k1 = P('q_coil', 110, 570, TL('K1', 'Contactor'), { Vn: 230, Pn: 8 });
+      const g1 = P('e_gnd', 110, 680, T1('N'));
+      const h1 = P('q_pilot', 290, 570, TL('H1', 'Em marcha'));
+      const g2 = P('e_gnd', 290, 680, T1('N'));
+      wire(pg, sup1, [.5, 1], f1, [.5, 0]); wire(pg, f1, [.5, 1], s0, [.5, 0]); wire(pg, s0, [.5, 1], s1, [.5, 0]); wire(pg, s0, [.5, 1], k1a, [.5, 0]);
+      wire(pg, s1, [.5, 1], k1, [.5, 0]); wire(pg, k1a, [.5, 1], k1, [.5, 0]); wire(pg, k1a, [.5, 1], h1, [.5, 0]);
+      wire(pg, k1, [.5, 1], g1, [.5, 0]); wire(pg, h1, [.5, 1], g2, [.5, 0]);
+      const sup2 = P('q_supply', 520, 140, TL('Rede', '230 V'));
+      const q1 = P('q_breaker', 530, 230, TL('Q1', '16 A'), { In: 16 });
+      const k1m = P('q_no', 530, 340, TL('K1', 'contacto principal'));
+      const f2 = P('q_thermal', 530, 450, TL('F2', 'Térmico 10 A'), { In: 10 });
+      const m1 = P('q_motor3', 520, 560, TL('M1', '2,2 kW'), { Vn: 230, Pn: 2200 });
+      wire(pg, sup2, [.5, 1], q1, [.5, 0]); wire(pg, q1, [.5, 1], k1m, [.5, 0]); wire(pg, k1m, [.5, 1], f2, [.5, 0]); wire(pg, f2, [.5, 1], m1, [.5, 0]);
+      const n = add(pg, 'note', 790, 150, 330, 230, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Separador ⚡ Simular › Iniciar simulação.' }] }, { r: [{ t: '2. Carregue em S1: a bobina K1 atraca, o contacto de auto-retenção mantém-na ligada, o motor roda e H1 acende.' }] }, { r: [{ t: '3. Carregue em S0 para parar.' }] }, { r: [{ t: '4. Selecione M1 e mude a potência para 3000 W: o térmico F2 dispara. Clique em F2 para rearmar.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
+    id: 'sim-led', name: 'Simulação: LED e lâmpada', desc: 'Interruptores, fusível e aparelhos de medida', make: () => build('Circuito LED e lâmpada', (d, pg) => {
+      pg.name = 'Circuito de teste';
+      heading(pg, 'Circuito de teste — LED e lâmpada', 'Separador ⚡ Simular › Iniciar · clique em S1 e S2');
+      const b1 = sym(pg, 'e_vdc', 100, 330, TL('B1', '12 V')); b1.sim = { V: 12, Rint: .05 };
+      const f1 = sym(pg, 'e_fuse', 160, 250, TL('F1', '1 A')); f1.sim = { In: 1 };
+      const j1 = sym(pg, 'e_junction', 295, 255, null);
+      const s1 = sym(pg, 'e_sw', 340, 230, T1('S1'));
+      const r1 = sym(pg, 'e_resistor', 460, 250, TL('R1', '470 Ω')); r1.sim = { R: 470 };
+      const d1 = sym(pg, 'e_led', 580, 230, TL('D1', 'LED vermelho'));
+      const j4 = sym(pg, 'e_junction', 715, 255, null);
+      const s2 = sym(pg, 'e_sw', 340, 370, T1('S2'));
+      const l1 = sym(pg, 'e_lamp', 460, 380, TL('L1', '12 V · 5 W'));
+      const a1 = sym(pg, 'e_amp', 580, 380, T1('A1'));
+      const j6 = sym(pg, 'e_junction', 715, 395, null), j5 = sym(pg, 'e_junction', 715, 515, null);
+      const v1 = sym(pg, 'e_volt', 470, 160, T1('V1'));
+      wire(pg, b1, [.5, 0], f1, [0, .5]); wire(pg, f1, [1, .5], j1, [.5, .5]); wire(pg, j1, [.5, .5], s1, [0, .75]); wire(pg, s1, [1, .75], r1, [0, .5]); wire(pg, r1, [1, .5], d1, [0, .6]); wire(pg, d1, [1, .6], j4, [.5, .5]);
+      wire(pg, j1, [.5, .5], s2, [0, .75]); wire(pg, s2, [1, .75], l1, [0, .5]); wire(pg, l1, [1, .5], a1, [0, .5]); wire(pg, a1, [1, .5], j6, [.5, .5]);
+      wire(pg, j4, [.5, .5], j6, [.5, .5]); wire(pg, j6, [.5, .5], j5, [.5, .5]); wire(pg, j5, [.5, .5], b1, [.5, 1]);
+      wire(pg, r1, [0, .5], v1, [0, .5]); wire(pg, r1, [1, .5], v1, [1, .5]);
+      const n = add(pg, 'note', 800, 150, 320, 250, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Simular › Iniciar simulação.' }] }, { r: [{ t: '2. Clique em S1: o LED acende (≈ 21 mA); V1 mede a tensão em R1.' }] }, { r: [{ t: '3. Clique em S2: a lâmpada acende e A1 mede a corrente.' }] }, { r: [{ t: '4. Selecione R1 e mude para 10 Ω: o LED queima. Clique no LED para o substituir.' }] }, { r: [{ t: '5. Mude a lâmpada para 24 W: o fusível F1 funde.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
+    id: 'sim-quadro', name: 'Simulação: quadro elétrico', desc: 'Disjuntores e cargas — teste de sobrecarga', make: () => build('Quadro elétrico — simulação', (d, pg) => {
+      pg.name = 'Quadro QE1';
+      heading(pg, 'Quadro elétrico QE1 — teste de cargas', 'Separador ⚡ Simular › Iniciar · clique nos disjuntores para ligar e desligar circuitos');
+      const sup = sym(pg, 'q_supply', 270, 110, TL('Rede', '230 V'));
+      const mt = sym(pg, 'q_meter', 270, 190, T1('Contador'));
+      const q0 = sym(pg, 'q_breaker', 280, 300, TL('Q0', 'Geral 40 A')); q0.sim = { In: 40 };
+      const id = sym(pg, 'q_rcd', 280, 410, TL('ID', '40 A · 30 mA')); id.sim = { In: 40 };
+      const bus = sym(pg, 'q_bus', 230, 530, T1('Barramento'), 700, 10);
+      wire(pg, sup, [.5, 1], mt, [.5, 0]); wire(pg, mt, [.5, 1], q0, [.5, 0]); wire(pg, q0, [.5, 1], id, [.5, 0]); wire(pg, id, [.5, 1], bus, [.1, .5]);
+      [['Q1', 10, 'Iluminação', 1000], ['Q2', 16, 'Tomadas', 3000], ['Q3', 16, 'Ar condicionado', 2500], ['Q4', 16, 'Forno', 4500]].forEach(([q, In, nm, P], i) => {
+        const px = .3 + i * .2, cx = 230 + 700 * px;
+        const br = sym(pg, 'q_breaker', cx - 20, 580, TL(q, In + ' A')); br.sim = { In };
+        const ld = sym(pg, 'q_load', cx - 30, 700, TL(nm, (P / 1000).toLocaleString('pt-PT') + ' kW')); ld.sim = { Vn: 230, Pn: P };
+        wire(pg, bus, [VI.r2(px), .5], br, [.5, 0]); wire(pg, br, [.5, 1], ld, [.5, 0]);
+      });
+      const n = add(pg, 'note', 790, 130, 330, 230, [{ r: [{ t: 'Para testar', b: true }] }, { r: [{ t: '1. Simular › Iniciar simulação: Q4 dispara (4,5 kW / 230 V ≈ 19,6 A > 16 A).' }] }, { r: [{ t: '2. Selecione Q4 e mude o calibre para 25 A, ou reduza a potência do forno; clique em Q4 para rearmar.' }] }, { r: [{ t: '3. Ligue tudo e aumente as cargas: o disjuntor geral Q0 (40 A) dispara.' }] }, { r: [{ t: 'O contador mostra a potência total.' }] }]);
+      n.fs = VI.fromPt(8.5);
+    }),
+  },
+  {
     id: 'network', name: 'Diagrama de rede', desc: 'Rede de escritório', make: () => build('Diagrama de rede', (d, pg) => {
       pg.name = 'Rede';
       const net = add(pg, 'cloud', 548, 70, 92, 64, 'Internet');

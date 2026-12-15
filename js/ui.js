@@ -183,7 +183,8 @@ const fpOpen = JSON.parse(localStorage.getItem('visiq.fp') || '{}');
 
 const renderFormat = () => {
   if (!S.doc || !S.opts.format) return;
-  if ($('fpBody').contains(document.activeElement) && document.activeElement.matches('input[type=text],textarea')) return;
+  if ($('fpBody').contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return;
+  if (S.sim.on) { $('fpTitle').textContent = 'Simulação'; $('fpBody').innerHTML = VI.simPaneHTML(); return; }
   const ss = VI.selShapes(), cs = VI.selConns(), s = ss[0], c = cs[0];
   let html = '';
   if (s) {
@@ -205,6 +206,7 @@ const renderFormat = () => {
       ['left', 'center', 'right'].map(a => `<button data-cmd="alignText" data-arg="${a}" class="${s.align === a ? 'active' : ''}">${VI.icon({ left: 'alLeft', center: 'alCenter', right: 'alRight' }[a], 15)}</button>`).join('') + `</div><div class="fp-btns">` +
       ['top', 'middle', 'bottom'].map(a => `<button data-cmd="vAlign" data-arg="${a}" class="${s.valign === a ? 'active' : ''}">${VI.icon({ top: 'vTop', middle: 'vMid', bottom: 'vBot' }[a], 15)}</button>`).join('') + `<span class="sp"></span><button data-cmd="fitText" title="Ajustar altura ao texto">${VI.icon('fitText', 15)}</button></div>` +
       row('Margem', num('padmm', VI.toMm(s.pad ?? 5), .25, 0, 50, 'mm')) + row('Entrelinha', num('lh', s.lh ?? 1.2, .05, .8, 3, '×')), fpOpen.text ?? true);
+    if (ss.length === 1) html += VI.simFormatSection(s);
     if (ss.length === 1) html += sec('Tamanho e posição',
       `<div class="fp-grid">${row('X', num('xmm', VI.toMm(s.x), .5, '', '', 'mm'))}${row('Y', num('ymm', VI.toMm(s.y), .5, '', '', 'mm'))}${row('Largura', num('wmm', VI.toMm(s.w), .5, 1, '', 'mm'))}${row('Altura', num('hmm', VI.toMm(s.h), .5, 1, '', 'mm'))}</div>` +
       row('Ângulo', num('rot', VI.r2(s.rot || 0), 1, -360, 360, '°')) + chk('locked', s.locked, 'Bloquear posição e tamanho') + (s.type === 'image' ? chk('stretch', s.stretch, 'Esticar imagem') : ''), fpOpen.size ?? true);
@@ -509,6 +511,7 @@ C.help = () => VI.modal('Ajuda — Visio ISQAPAVE', `<div class="help">
   <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma (ou clique outra vez numa forma já selecionada) para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
   <h3>Conectores</h3><ul><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra. Largue perto de um ponto ✕ para colar a esse ponto, ou no meio da forma para ligação dinâmica.</li><li>Selecione um conector para mover as pontas, arrastar o losango amarelo (segmento do meio) e escolher setas no painel Formatar.</li></ul>
   <h3>Esquemas elétricos e circuitos</h3><ul><li>Categorias <b>Elétrico básico</b>, <b>Circuitos e lógica</b>, <b>Quadro elétrico e controlo</b> e <b>Instalação elétrica (planta)</b> — símbolos IEC.</li><li>Passe o rato sobre um símbolo: os <b>terminais</b> aparecem como círculos vermelhos. Arraste de um terminal até ao terminal de outro símbolo para desenhar um <b>fio</b> em ângulo reto.</li><li>Use <b>Ponto de junção</b> para derivações e <b>Rodar 90°</b> (Dispor) para orientar símbolos — os fios acompanham. Arraste o losango amarelo de um fio para mudar o percurso.</li><li>Escreva a referência e o valor por baixo do símbolo (ex.: R1 · 470 Ω). Disjuntores e restantes símbolos têm <b>Dados da forma</b> (calibre, curva, poder de corte).</li><li>Modelos em Ficheiro › Novo: <b>Esquema elétrico unifilar</b>, <b>Circuito eletrónico</b> e <b>Circuito lógico</b>.</li></ul>
+  <h3>Simulação</h3><ul><li>Separador <b>⚡ Simular</b> › <b>Iniciar simulação</b>: interruptores, botões e disjuntores passam a ser clicáveis; lâmpadas e LED acendem, motores rodam e os aparelhos de medida mostram valores. Veja <b>Como simular</b> e os exemplos no mesmo separador.</li></ul>
   <h3>Organigramas</h3><ul><li><b>Dispor › Organigrama horizontal / compacto</b> organiza automaticamente as caixas ligadas.</li><li><b>Dados › Criar organigrama de lista</b>: cole uma tabela com id, superior, função e nome.</li><li>Abra os projetos do antigo Organigrama Studio (.json ou .html) e ficheiros Visio (.vsdx) em <b>Ficheiro › Abrir</b>.</li></ul>
   <h3>Atalhos</h3><table class="tbl keys">
   <tr><td>Ctrl+Z / Ctrl+Y</td><td>Desfazer / refazer</td></tr><tr><td>Ctrl+C / X / V / D</td><td>Copiar / cortar / colar / duplicar</td></tr>
@@ -548,6 +551,28 @@ $('backstage').addEventListener('click', async e => {
   if (del) { e.stopPropagation(); const id = del.dataset.del; if (id === S.doc?.id) return VI.toast('Não pode eliminar o desenho aberto'); VI.confirm('Eliminar desenho', 'Remover este desenho do navegador? Esta ação não pode ser desfeita.', 'Eliminar', async () => { await VI.dbDeleteDoc(id); renderBackstage(); }); return; }
   const o = e.target.closest('[data-open]');
   if (o) { try { if (o.dataset.open !== S.doc?.id) await VI.openStored(o.dataset.open); C.closeBackstage(); } catch (err) { VI.toast(err.message); } }
+});
+
+/* ---------- simulação ---------- */
+C.simToggle = () => { if (S.sim.on) VI.simStop(); else { C.togglePane('format', true); VI.simStart(); } };
+C.simReset = () => { if (!S.sim.on) VI.simStart(); VI.simReset(); };
+C.simCheck = () => VI.simCheck();
+C.simTable = () => { if (!S.sim.on) VI.simStart(); VI.simTableCSV(); };
+C.simExample = id => { const t = VI.TEMPLATES.find(x => x.id === id); if (!t) return; VI.openDoc(t.make()); setTimeout(() => { C.togglePane('format', true); VI.simStart(); }, 120); };
+C.simHelp = () => VI.modal('Como simular', `<div class="help">
+  <h3>Começar</h3><ul><li>Desenhe o circuito com os símbolos das categorias <b>Elétrico básico</b>, <b>Quadro elétrico e controlo</b> ou <b>Circuitos e lógica</b> e ligue os terminais com fios.</li><li>Carregue em <b>Iniciar simulação</b>. O circuito é calculado em tempo real e volta a ser calculado sempre que muda alguma coisa.</li><li>Ou abra um dos <b>Exemplos para testar</b>.</li></ul>
+  <h3>O que se pode clicar</h3><ul><li><b>Interruptores, seccionadores e comutadores</b>: ligar/desligar.</li><li><b>Botões de pressão</b> (arranque/paragem): ficam premidos enquanto segura o rato.</li><li><b>Disjuntores</b>: ligar/desligar; se dispararem, clique para rearmar.</li><li><b>Fusíveis fundidos, LED e lâmpadas queimados</b>: clique para substituir.</li><li><b>Entradas lógicas</b>: alternar entre 0 e 1. <b>Potenciómetro</b>: muda a posição do cursor.</li></ul>
+  <h3>O que se vê</h3><ul><li>Fios coloridos pela tensão (azul = 0 V, vermelho = tensão máxima) e traços animados no sentido da corrente.</li><li>Lâmpadas e LED acendem com brilho proporcional à potência; motores rodam; bobinas atracadas ficam a laranja.</li><li>Voltímetros, amperímetros e contadores mostram o valor medido. O painel à direita lista eventos e medições de todos os componentes.</li></ul>
+  <h3>Regras úteis</h3><ul><li><b>Contactores</b>: a bobina e os contactos NA/NF com a <b>mesma referência</b> (1.ª palavra do texto, ex.: «K1») funcionam juntos — permite auto-retenção.</li><li><b>Proteções</b>: disjuntores e térmicos disparam acima do calibre; fusíveis fundem; LED queimam acima da corrente máxima. Dispara primeiro o mais sobrecarregado.</li><li>Símbolos de uma só ligação (alimentação da rede, cargas, motor trifásico) ligam-se ao neutro/terra implícito — ideal para esquemas unifilares.</li><li>Altere valores (resistência, tensão, potência, calibre…) no painel <b>Formatar › Parâmetros de simulação</b>, ou selecione o componente durante a simulação.</li><li>É um cálculo de regime estacionário: fontes CA usam o valor eficaz; condensadores ficam em aberto. Use para estudo e verificação, não substitui o projeto por um técnico credenciado.</li></ul></div>`, undefined, true);
+['simFlow', 'simVolt', 'simLabels'].forEach(id => { const k = { simFlow: 'flow', simVolt: 'volt', simLabels: 'labels' }[id]; $(id).onchange = () => { S.sim.opts[k] = $(id).checked; VI.renderSim(); }; });
+let simPaneT = 0;
+VI.on('simulated', () => { clearTimeout(simPaneT); simPaneT = setTimeout(renderFormat, 120); });
+VI.on('simstate', () => {
+  const on = S.sim.on, b = $('simToggle');
+  b.innerHTML = `${VI.icon(on ? 'stop' : 'play', 26)}<span>${on ? 'Parar simulação' : 'Iniciar simulação'}</span>`;
+  b.classList.toggle('running', on);
+  $('stHint').textContent = on ? '⚡ Simulação em curso — clique nos interruptores, botões e disjuntores' : 'Ctrl + roda: zoom · Espaço + arrastar: mover vista';
+  renderFormat();
 });
 
 /* ---------- ligações a eventos ---------- */

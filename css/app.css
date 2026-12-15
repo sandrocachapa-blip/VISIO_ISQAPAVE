@@ -244,6 +244,41 @@ button.primary.danger{background:var(--red);border-color:var(--red)!important}
 .open-actions{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:720px}.open-actions button{display:flex;align-items:center;gap:8px;font-size:14px;padding:9px 16px}
 .open-actions p{color:var(--muted);margin:0;line-height:1.5}
 
+/* simulação */
+#ribbonTabs .rt-sim{font-weight:600}
+button.big.sim-go .ico{color:#1fae54}button.big.sim-go.running{background:#fde8e6;border-color:#f3b2ad}button.big.sim-go.running .ico{color:#d63c35}
+body.sim-on #work{box-shadow:inset 0 0 0 3px #f0b44c}
+body.sim-on #canvas.sim-click{cursor:pointer}
+#simLayer{pointer-events:none}
+.sim-volt{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.sim-flow{fill:none;stroke:#ffcc00;stroke-width:2.2;stroke-dasharray:3 9;stroke-linecap:round;animation:simflow 1s linear infinite;filter:drop-shadow(0 0 1.5px #ff9800)}
+@keyframes simflow{to{stroke-dashoffset:-24}}
+.sim-logic{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.sim-logic.hi{stroke:#1fae54}.sim-logic.lo{stroke:#9aa4ad;opacity:.6}
+.sim-closed{stroke:#1fae54;stroke-width:3.5;stroke-linecap:round;opacity:.9}
+.sim-hot{fill:#f0b44c;fill-opacity:.08;stroke:#f0b44c;stroke-dasharray:3 3;stroke-width:1}
+.sim-on-dot{fill:#1fae54;stroke:#fff;stroke-width:1.5}.sim-off-dot{fill:#d63c35;stroke:#fff;stroke-width:1.5}
+.sim-glow{mix-blend-mode:multiply}
+.sim-coil{fill:#ff9800;fill-opacity:.35;stroke:#ff9800;stroke-width:1.5}
+.sim-heat{fill:#ff5722;fill-opacity:.18;stroke:none}
+.sim-spin{animation:simspin 1s linear infinite;transform-origin:0 0}
+@keyframes simspin{to{transform:rotate(360deg)}}
+.sim-rot{fill:none;stroke:#1fae54;stroke-width:2.5}.sim-rotk{fill:#1fae54}
+.sim-badge rect{fill:#1f2a24;opacity:.86}.sim-badge text{fill:#fff;font:700 9px Arial,sans-serif}
+.sim-badge.val rect{fill:#ffffff;stroke:#c9d2cd;opacity:.95}.sim-badge.val text{fill:#1f2a24;font-weight:600}
+.sim-badge.lcd rect{fill:#0f2a1b;opacity:1}.sim-badge.lcd text{fill:#7CFFA0;font:700 10px Consolas,monospace}
+.sim-badge.err rect{fill:#d63c35;opacity:1}.sim-badge.ok rect{fill:#e08a00;opacity:1}
+.sim-badge.hi rect{fill:#1fae54;opacity:1}.sim-badge.lo rect{fill:#6b7680;opacity:1}
+.sim-state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 12px 10px;padding:10px 12px;background:#fff8e6;border:1px solid #f3d48c;border-radius:8px}
+.sim-state small{flex-basis:100%;color:#7a5b10;font-size:11.5px}
+.sim-pulse{width:10px;height:10px;border-radius:50%;background:#1fae54;box-shadow:0 0 0 0 rgba(31,174,84,.6);animation:simpulse 1.4s infinite}
+@keyframes simpulse{70%{box-shadow:0 0 0 8px rgba(31,174,84,0)}100%{box-shadow:0 0 0 0 rgba(31,174,84,0)}}
+.sim-events{list-style:none;margin:0;padding:0;font-size:12px;max-height:180px;overflow:auto}
+.sim-events li{padding:4px 0;border-bottom:1px solid #f0f3f1}.sim-events time{color:var(--muted);font-size:10.5px;margin-right:6px}
+.sim-events li.warn{color:#9a5b00}.sim-events li.err{color:#c0392b;font-weight:600}
+.sim-tbl{width:100%;border-collapse:collapse;font-size:11px}.sim-tbl th{text-align:left;color:var(--muted);font-weight:600;padding:3px 2px;border-bottom:1px solid var(--line)}
+.sim-tbl td{padding:3px 2px;border-bottom:1px solid #f0f3f1;white-space:nowrap}.sim-tbl td:first-child{white-space:normal;max-width:90px}
+.sim-tbl tr{cursor:pointer}.sim-tbl tr:hover td{background:var(--hl)}
+.sim-check{padding-left:18px;line-height:1.7}.sim-check .ok{color:#1d7a43}.sim-check .warn{color:#9a5b00}.sim-check .err{color:#c0392b;font-weight:600}
 #printArea{display:none}
 @media print{
   body,html{overflow:visible;height:auto;background:#fff}
