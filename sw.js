@@ -1,5 +1,5 @@
 /* Service worker: funciona offline depois da primeira visita */
-const CACHE = 'visio-isqapave-v2.0.0';
+const CACHE = 'visio-isqapave-v2.0.1';
 const FILES = ['./', 'index.html', 'css/app.css', 'manifest.webmanifest', 'assets/logo-isqapave.jpg', 'assets/icon-32.png', 'assets/icon-192.png', 'assets/icon-512.png',
   'js/core.js', 'js/icons.js', 'js/shapes.js', 'js/text.js', 'js/geometry.js', 'js/render.js', 'js/editor.js', 'js/interact.js', 'js/arrange.js', 'js/legacy.js', 'js/vsdx.js', 'js/io.js', 'js/template-isqapave.js', 'js/templates.js', 'js/ui.js', 'js/main.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

@@ -1784,7 +1784,7 @@ E.addEventListener('input', () => VI.positionEditor());
 'use strict';
 (() => {
 const S = VI.state, svg = $('canvas'), work = $('work');
-let space = false;
+let space = false, lastDown = null;
 const TH = 3;
 const ROT_SNAP = 5, GRID_SNAP = 10;
 
@@ -1911,6 +1911,14 @@ svg.addEventListener('pointerdown', e => {
   }
   const conn = VI.connAt(p.x, p.y, tol);
   const shp = VI.shapeAt(p.x, p.y, tol);
+  // duplo clique detetado aqui: o redesenho entre cliques impede o evento nativo
+  const now = performance.now(), hitId = (conn && (!shp || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z)) ? conn : shp)?.id;
+  if (hitId && lastDown && lastDown.id === hitId && now - lastDown.t < 500 && Math.hypot(e.clientX - lastDown.x, e.clientY - lastDown.y) < 8 && !e.shiftKey) {
+    lastDown = null; e.preventDefault();
+    if (VI.byId(hitId)) VI.beginEdit(hitId); else VI.beginLabelEdit(hitId);
+    return;
+  }
+  lastDown = hitId ? { id: hitId, t: now, x: e.clientX, y: e.clientY } : null;
   // forma de topo ganha a um conector que passa por baixo apenas se o clique for no seu interior
   const pick = conn && (!shp || VI.page().shapes.indexOf(shp) < 0 || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z) || VI.def(shp).container) ? conn : shp ? shp : conn;
   if (pick && pick === conn && conn) {
@@ -2046,6 +2054,7 @@ window.addEventListener('pointerup', e => {
   if (D.kind === 'move' && !D.moved && D.clickId && !e.shiftKey) {
     const s = VI.byId(D.clickId);
     if (s && S.sel.size > 1) { S.sel = new Set(VI.groupOf(s).map(x => x.id)); }
+    else if (s && S.sel.size === 1 && !s.locked && s.type !== 'image' && S.tool === 'pointer') { lastDown = null; VI.beginEdit(s.id); return; }
   }
   if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed();
   VI.requestRender(); VI.emit('selection');
@@ -2085,6 +2094,7 @@ VI.autoConnect = (s, dir) => {
 
 /* ---------- duplo clique ---------- */
 svg.addEventListener('dblclick', e => {
+  if (S.editing) return;
   const p = VI.screenToWorld(e.clientX, e.clientY), tol = tolW();
   const shp = VI.shapeAt(p.x, p.y, tol), conn = VI.connAt(p.x, p.y, tol);
   if (conn && (!shp || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z))) return VI.beginLabelEdit(conn.id);
@@ -3372,7 +3382,7 @@ const renderFormat = () => {
       (pg.size === 'custom' ? `<div class="fp-grid">${row('Largura', `<span class="fp-num"><input type="number" data-pk="cw" value="${VI.r2(pg.cw)}" min="20" step="1"><em>mm</em></span>`)}${row('Altura', `<span class="fp-num"><input type="number" data-pk="ch" value="${VI.r2(pg.ch)}" min="20" step="1"><em>mm</em></span>`)}</div>` : row('Orientação', sel('porient', pg.orient, [['landscape', 'Horizontal'], ['portrait', 'Vertical']]))) +
       row('Fundo', `<input type="color" data-pk="bg" value="${VI.isHex(pg.bg) ? pg.bg : '#ffffff'}">`) + row('Conectores', sel('pconn', pg.connStyle || 'orth', [['orth', 'Ângulo reto'], ['straight', 'Linha reta'], ['curve', 'Curvo']])) +
       `<p class="fp-note muted">${ps.mmW} × ${ps.mmH} mm · ${pg.shapes.length} formas · ${pg.conns.length} conectores</p>`, true);
-    html += sec('Dicas', `<ul class="fp-tips"><li>Arraste formas do painel <b>Formas</b> para a página.</li><li>Passe o rato sobre uma forma e clique nas <b>setas azuis</b> para criar e ligar a próxima forma.</li><li><b>Duplo clique</b> numa forma ou linha para escrever.</li><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra.</li><li><b>Ctrl + roda</b>: zoom · <b>Espaço + arrastar</b>: mover a vista.</li><li>Shift ao rodar: passos de 15°; Alt ao arrastar: sem ajuste.</li></ul>`, fpOpen.tips ?? true);
+    html += sec('Dicas', `<ul class="fp-tips"><li>Arraste formas do painel <b>Formas</b> para a página.</li><li>Passe o rato sobre uma forma e clique nas <b>setas azuis</b> para criar e ligar a próxima forma.</li><li><b>Duplo clique</b> numa forma ou linha para escrever — ou clique outra vez numa forma já selecionada.</li><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra.</li><li><b>Ctrl + roda</b>: zoom · <b>Espaço + arrastar</b>: mover a vista.</li><li>Shift ao rodar: passos de 15°; Alt ao arrastar: sem ajuste.</li></ul>`, fpOpen.tips ?? true);
   }
   $('fpBody').innerHTML = html;
 };
@@ -3648,7 +3658,7 @@ C.replaceDialog = () => {
   };
 };
 C.help = () => VI.modal('Ajuda — Visio ISQAPAVE', `<div class="help">
-  <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
+  <h3>Começar</h3><ul><li>Arraste formas do painel <b>Formas</b> (à esquerda) para a página, ou clique numa forma para a inserir ao centro.</li><li>Passe o rato sobre uma forma: aparecem <b>setas azuis</b>. Clique numa seta para criar a forma seguinte já ligada (ideal para organigramas e fluxogramas). Arraste a seta até outra forma para as ligar.</li><li><b>Duplo clique</b> numa forma (ou clique outra vez numa forma já selecionada) para escrever. Selecione parte do texto e use N / I / S ou a cor para formatar só esse trecho.</li><li>Com uma forma selecionada pode simplesmente começar a escrever.</li></ul>
   <h3>Conectores</h3><ul><li>Ferramenta <b>Conector</b> (Ctrl+3): arraste de uma forma para outra. Largue perto de um ponto ✕ para colar a esse ponto, ou no meio da forma para ligação dinâmica.</li><li>Selecione um conector para mover as pontas, arrastar o losango amarelo (segmento do meio) e escolher setas no painel Formatar.</li></ul>
   <h3>Organigramas</h3><ul><li><b>Dispor › Organigrama horizontal / compacto</b> organiza automaticamente as caixas ligadas.</li><li><b>Dados › Criar organigrama de lista</b>: cole uma tabela com id, superior, função e nome.</li><li>Abra os projetos do antigo Organigrama Studio (.json ou .html) e ficheiros Visio (.vsdx) em <b>Ficheiro › Abrir</b>.</li></ul>
   <h3>Atalhos</h3><table class="tbl keys">

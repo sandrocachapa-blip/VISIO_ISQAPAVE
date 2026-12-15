@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const S = VI.state, svg = $('canvas'), work = $('work');
-let space = false;
+let space = false, lastDown = null;
 const TH = 3;
 const ROT_SNAP = 5, GRID_SNAP = 10;
 
@@ -129,6 +129,14 @@ svg.addEventListener('pointerdown', e => {
   }
   const conn = VI.connAt(p.x, p.y, tol);
   const shp = VI.shapeAt(p.x, p.y, tol);
+  // duplo clique detetado aqui: o redesenho entre cliques impede o evento nativo
+  const now = performance.now(), hitId = (conn && (!shp || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z)) ? conn : shp)?.id;
+  if (hitId && lastDown && lastDown.id === hitId && now - lastDown.t < 500 && Math.hypot(e.clientX - lastDown.x, e.clientY - lastDown.y) < 8 && !e.shiftKey) {
+    lastDown = null; e.preventDefault();
+    if (VI.byId(hitId)) VI.beginEdit(hitId); else VI.beginLabelEdit(hitId);
+    return;
+  }
+  lastDown = hitId ? { id: hitId, t: now, x: e.clientX, y: e.clientY } : null;
   // forma de topo ganha a um conector que passa por baixo apenas se o clique for no seu interior
   const pick = conn && (!shp || VI.page().shapes.indexOf(shp) < 0 || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z) || VI.def(shp).container) ? conn : shp ? shp : conn;
   if (pick && pick === conn && conn) {
@@ -264,6 +272,7 @@ window.addEventListener('pointerup', e => {
   if (D.kind === 'move' && !D.moved && D.clickId && !e.shiftKey) {
     const s = VI.byId(D.clickId);
     if (s && S.sel.size > 1) { S.sel = new Set(VI.groupOf(s).map(x => x.id)); }
+    else if (s && S.sel.size === 1 && !s.locked && s.type !== 'image' && S.tool === 'pointer') { lastDown = null; VI.beginEdit(s.id); return; }
   }
   if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed();
   VI.requestRender(); VI.emit('selection');
@@ -303,6 +312,7 @@ VI.autoConnect = (s, dir) => {
 
 /* ---------- duplo clique ---------- */
 svg.addEventListener('dblclick', e => {
+  if (S.editing) return;
   const p = VI.screenToWorld(e.clientX, e.clientY), tol = tolW();
   const shp = VI.shapeAt(p.x, p.y, tol), conn = VI.connAt(p.x, p.y, tol);
   if (conn && (!shp || !VI.pointInShape(shp, p.x, p.y, -3 / S.view.z))) return VI.beginLabelEdit(conn.id);
