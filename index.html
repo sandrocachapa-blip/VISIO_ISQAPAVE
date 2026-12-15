@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visio ISQAPAVE</title>
+<meta name="description" content="Visio ISQAPAVE — editor de diagramas, organigramas e fluxogramas da ISQAPAVE">
+<meta name="theme-color" content="#1f7a45">
+<link rel="icon" type="image/png" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+<!-- Barra de título -->
+<header id="titlebar">
+  <div class="tb-brand"><img src="assets/logo-isqapave.jpg" alt="ISQAPAVE"><span>Visio <b>ISQAPAVE</b></span></div>
+  <div class="tb-quick">
+    <button data-cmd="save" title="Guardar (Ctrl+S)"><i data-i="save"></i></button>
+    <button data-cmd="undo" id="qUndo" title="Desfazer (Ctrl+Z)"><i data-i="undo"></i></button>
+    <button data-cmd="redo" id="qRedo" title="Refazer (Ctrl+Y)"><i data-i="redo"></i></button>
+  </div>
+  <input id="docTitle" aria-label="Nome do desenho" spellcheck="false">
+  <span class="tb-spacer"></span>
+  <span id="saveState" class="tb-save">—</span>
+  <button class="tb-share" data-cmd="exportDialog"><i data-i="export"></i>Exportar</button>
+</header>
+
+<!-- Friso -->
+<nav id="ribbonTabs" role="tablist">
+  <button class="rt-file" data-tab="file">Ficheiro</button>
+  <button data-tab="home" class="active">Base</button>
+  <button data-tab="insert">Inserir</button>
+  <button data-tab="design">Design</button>
+  <button data-tab="arrange">Dispor</button>
+  <button data-tab="data">Dados</button>
+  <button data-tab="view">Ver</button>
+  <span class="rt-spacer"></span>
+  <div class="rt-search"><i data-i="search"></i><input id="findBox" placeholder="Procurar no desenho…" aria-label="Procurar texto no desenho"></div>
+</nav>
+
+<section id="ribbon">
+  <!-- BASE -->
+  <div class="rpanel active" data-panel="home">
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="paste"><i data-i="paste"></i><span>Colar</span></button>
+      <div class="col">
+        <button class="sm" data-cmd="cut"><i data-i="cut"></i>Cortar</button>
+        <button class="sm" data-cmd="copy"><i data-i="copy"></i>Copiar</button>
+        <button class="sm" data-cmd="formatPainter" id="btnPainter"><i data-i="brush"></i>Pincel</button>
+      </div></div><div class="rg-label">Área de transferência</div></div>
+
+    <div class="rgroup"><div class="rg-body col2">
+      <div class="row">
+        <select id="fFamily" class="fontsel" aria-label="Tipo de letra"></select>
+        <input id="fSize" class="sizein" type="number" min="3" max="200" step="0.5" aria-label="Tamanho (pt)" title="Tamanho da letra (pt)">
+        <button class="ic" data-cmd="fontGrow" title="Aumentar letra"><i data-i="fontUp"></i></button>
+        <button class="ic" data-cmd="fontShrink" title="Diminuir letra"><i data-i="fontDown"></i></button>
+      </div>
+      <div class="row">
+        <button class="ic" data-cmd="bold" id="bBold" title="Negrito (Ctrl+B)"><b>N</b></button>
+        <button class="ic" data-cmd="italic" id="bItalic" title="Itálico (Ctrl+I)"><i style="font-family:Georgia,serif">I</i></button>
+        <button class="ic" data-cmd="underline" id="bUnder" title="Sublinhado (Ctrl+U)"><u>S</u></button>
+        <label class="colorbtn" title="Cor do texto"><i data-i="textColor"></i><input type="color" id="fColor"></label>
+        <span class="vsep"></span>
+        <button class="ic" data-cmd="alignText" data-arg="left" title="Alinhar à esquerda"><i data-i="alLeft"></i></button>
+        <button class="ic" data-cmd="alignText" data-arg="center" title="Centrar"><i data-i="alCenter"></i></button>
+        <button class="ic" data-cmd="alignText" data-arg="right" title="Alinhar à direita"><i data-i="alRight"></i></button>
+        <button class="ic" data-cmd="vAlign" data-arg="top" title="Texto em cima"><i data-i="vTop"></i></button>
+        <button class="ic" data-cmd="vAlign" data-arg="middle" title="Texto ao meio"><i data-i="vMid"></i></button>
+        <button class="ic" data-cmd="vAlign" data-arg="bottom" title="Texto em baixo"><i data-i="vBot"></i></button>
+      </div></div><div class="rg-label">Tipo de letra e parágrafo</div></div>
+
+    <div class="rgroup"><div class="rg-body">
+      <button class="big tool" data-tool="pointer" title="Ferramenta Ponteiro (Ctrl+1)"><i data-i="pointer"></i><span>Ponteiro</span></button>
+      <button class="big tool" data-tool="connector" title="Conector (Ctrl+3)"><i data-i="connector"></i><span>Conector</span></button>
+      <button class="big tool" data-tool="text" title="Texto (Ctrl+2)"><i data-i="text"></i><span>Texto</span></button>
+    </div><div class="rg-label">Ferramentas</div></div>
+
+    <div class="rgroup"><div class="rg-body col2">
+      <div class="row">
+        <label class="colorbtn wide" title="Preenchimento"><i data-i="fill"></i>Preenchimento<input type="color" id="sFill"></label>
+        <button class="ic" data-cmd="noFill" title="Sem preenchimento"><i data-i="noFill"></i></button>
+      </div>
+      <div class="row">
+        <label class="colorbtn wide" title="Cor da linha"><i data-i="line"></i>Linha<input type="color" id="sLine"></label>
+        <select id="sLineW" class="mini" title="Espessura da linha" aria-label="Espessura da linha">
+          <option value="0">Sem linha</option><option value="0.25">¼ pt</option><option value="0.5">½ pt</option><option value="0.75">¾ pt</option><option value="1">1 pt</option><option value="1.5">1½ pt</option><option value="2.25">2¼ pt</option><option value="3">3 pt</option><option value="4.5">4½ pt</option><option value="6">6 pt</option>
+        </select>
+        <select id="sDash" class="mini" title="Tracejado" aria-label="Tracejado">
+          <option value="solid">────</option><option value="dash">– – –</option><option value="dot">· · · ·</option><option value="dashdot">– · –</option>
+        </select>
+      </div></div><div class="rg-label">Estilos de forma</div></div>
+
+    <div class="rgroup"><div class="rg-body">
+      <div class="dd"><button class="big" data-menu="alignMenu"><i data-i="alignL"></i><span>Alinhar ▾</span></button></div>
+      <div class="dd"><button class="big" data-menu="posMenu"><i data-i="position"></i><span>Posição ▾</span></button></div>
+      <div class="col">
+        <button class="sm" data-cmd="front"><i data-i="front"></i>Trazer para a frente</button>
+        <button class="sm" data-cmd="back"><i data-i="back"></i>Enviar para trás</button>
+        <button class="sm" data-cmd="group"><i data-i="group"></i>Agrupar</button>
+      </div></div><div class="rg-label">Organizar</div></div>
+
+    <div class="rgroup"><div class="rg-body">
+      <div class="col">
+        <button class="sm" data-cmd="find"><i data-i="search"></i>Localizar</button>
+        <button class="sm" data-cmd="selectAll"><i data-i="selAll"></i>Selecionar tudo</button>
+        <button class="sm" data-cmd="lock"><i data-i="lock"></i>Bloquear</button>
+      </div></div><div class="rg-label">Edição</div></div>
+  </div>
+
+  <!-- INSERIR -->
+  <div class="rpanel" data-panel="insert">
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="newPage"><i data-i="page"></i><span>Página vazia</span></button>
+      <button class="big" data-cmd="dupPage"><i data-i="pages"></i><span>Duplicar página</span></button>
+    </div><div class="rg-label">Páginas</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="insertImage"><i data-i="image"></i><span>Imagem</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="text"><i data-i="text"></i><span>Caixa de texto</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="title"><i data-i="title"></i><span>Título</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="note"><i data-i="note"></i><span>Nota</span></button>
+    </div><div class="rg-label">Ilustrações e texto</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="insertShape" data-arg="container"><i data-i="container"></i><span>Contentor</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="swimlane"><i data-i="swimlane"></i><span>Raia</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="legend"><i data-i="legend"></i><span>Legenda</span></button>
+      <button class="big" data-cmd="insertShape" data-arg="titleBlock"><i data-i="titleBlock"></i><span>Bloco de título</span></button>
+    </div><div class="rg-label">Partes do diagrama</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="insertLine" data-arg="none"><i data-i="lineTool"></i><span>Linha</span></button>
+      <button class="big" data-cmd="insertLine" data-arg="triangle"><i data-i="arrowTool"></i><span>Seta</span></button>
+    </div><div class="rg-label">Linhas</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="importVsdx"><i data-i="visio"></i><span>Visio VSDX</span></button>
+      <button class="big" data-cmd="csvDialog"><i data-i="table"></i><span>Organigrama de CSV</span></button>
+    </div><div class="rg-label">Importar</div></div>
+  </div>
+
+  <!-- DESIGN -->
+  <div class="rpanel" data-panel="design">
+    <div class="rgroup"><div class="rg-body col2">
+      <div class="row"><span class="lbl">Tamanho</span><select id="pgSize" class="mid"></select></div>
+      <div class="row"><span class="lbl">Orientação</span>
+        <button class="ic wide" data-cmd="orient" data-arg="landscape" id="oLand"><i data-i="landscape"></i>Horizontal</button>
+        <button class="ic wide" data-cmd="orient" data-arg="portrait" id="oPort"><i data-i="portrait"></i>Vertical</button></div>
+    </div><div class="rg-label">Configurar página</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="fitDrawing"><i data-i="fitDraw"></i><span>Encaixar desenho na página</span></button>
+      <button class="big" data-cmd="fitPage"><i data-i="fitPage"></i><span>Ajustar página ao desenho</span></button>
+    </div><div class="rg-label">Ajustar</div></div>
+    <div class="rgroup"><div class="rg-body" id="themeGallery"></div><div class="rg-label">Temas (seleção ou página inteira)</div></div>
+    <div class="rgroup"><div class="rg-body col2">
+      <div class="row"><label class="colorbtn wide" title="Cor de fundo da página"><i data-i="fill"></i>Fundo<input type="color" id="pgBg"></label></div>
+      <div class="row"><span class="lbl">Conectores</span><select id="pgConnStyle" class="mid"><option value="orth">Ângulo reto</option><option value="straight">Linha reta</option><option value="curve">Curvo</option></select></div>
+    </div><div class="rg-label">Fundo e esquema</div></div>
+  </div>
+
+  <!-- DISPOR -->
+  <div class="rpanel" data-panel="arrange">
+    <div class="rgroup"><div class="rg-body grid3">
+      <button class="sm" data-cmd="align" data-arg="left"><i data-i="alignL"></i>Esquerda</button>
+      <button class="sm" data-cmd="align" data-arg="centerX"><i data-i="alignC"></i>Centro</button>
+      <button class="sm" data-cmd="align" data-arg="right"><i data-i="alignR"></i>Direita</button>
+      <button class="sm" data-cmd="align" data-arg="top"><i data-i="alignT"></i>Topo</button>
+      <button class="sm" data-cmd="align" data-arg="middle"><i data-i="alignM"></i>Meio</button>
+      <button class="sm" data-cmd="align" data-arg="bottom"><i data-i="alignB"></i>Fundo</button>
+    </div><div class="rg-label">Alinhar</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <div class="col">
+        <button class="sm" data-cmd="distribute" data-arg="x"><i data-i="distH"></i>Distribuir na horizontal</button>
+        <button class="sm" data-cmd="distribute" data-arg="y"><i data-i="distV"></i>Distribuir na vertical</button>
+        <button class="sm" data-cmd="centerPage"><i data-i="position"></i>Centrar na página</button>
+      </div>
+      <div class="col">
+        <button class="sm" data-cmd="sameSize" data-arg="w"><i data-i="sameW"></i>Mesma largura</button>
+        <button class="sm" data-cmd="sameSize" data-arg="h"><i data-i="sameH"></i>Mesma altura</button>
+        <button class="sm" data-cmd="fitText"><i data-i="fitText"></i>Ajustar ao texto</button>
+      </div></div><div class="rg-label">Espaço e tamanho</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <div class="col">
+        <button class="sm" data-cmd="rotate" data-arg="-90"><i data-i="rotL"></i>Rodar 90° esquerda</button>
+        <button class="sm" data-cmd="rotate" data-arg="90"><i data-i="rotR"></i>Rodar 90° direita</button>
+        <button class="sm" data-cmd="rotate" data-arg="0"><i data-i="rot0"></i>Repor rotação</button>
+      </div>
+      <div class="col">
+        <button class="sm" data-cmd="flip" data-arg="h"><i data-i="flipH"></i>Inverter horizontal</button>
+        <button class="sm" data-cmd="flip" data-arg="v"><i data-i="flipV"></i>Inverter vertical</button>
+      </div></div><div class="rg-label">Rodar e inverter</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <div class="col">
+        <button class="sm" data-cmd="front"><i data-i="front"></i>Trazer para a frente</button>
+        <button class="sm" data-cmd="forward"><i data-i="forward"></i>Avançar</button>
+        <button class="sm" data-cmd="backward"><i data-i="backward"></i>Recuar</button>
+        </div><div class="col">
+        <button class="sm" data-cmd="back"><i data-i="back"></i>Enviar para trás</button>
+        <button class="sm" data-cmd="group"><i data-i="group"></i>Agrupar</button>
+        <button class="sm" data-cmd="ungroup"><i data-i="ungroup"></i>Desagrupar</button>
+      </div></div><div class="rg-label">Ordem e grupos</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="layoutOrg" data-arg="horizontal"><i data-i="orgH"></i><span>Organigrama horizontal</span></button>
+      <button class="big" data-cmd="layoutOrg" data-arg="compact"><i data-i="orgV"></i><span>Organigrama compacto</span></button>
+      <button class="big" data-cmd="layoutOrg" data-arg="flow"><i data-i="flowL"></i><span>Fluxo da esquerda para a direita</span></button>
+      <div class="col"><label class="sm chk"><input type="checkbox" id="layoutSel">Só a seleção</label><label class="sm">Espaço <input id="layoutGap" type="number" value="12" min="2" max="100" class="tiny"> mm</label></div>
+    </div><div class="rg-label">Esquema automático</div></div>
+  </div>
+
+  <!-- DADOS -->
+  <div class="rpanel" data-panel="data">
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="shapeData"><i data-i="data"></i><span>Dados da forma</span></button>
+      <button class="big" data-cmd="dataReport"><i data-i="table"></i><span>Relatório de formas (CSV)</span></button>
+      <button class="big" data-cmd="csvDialog"><i data-i="orgH"></i><span>Criar organigrama de lista</span></button>
+    </div><div class="rg-label">Dados</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="replaceDialog"><i data-i="replace"></i><span>Substituir texto</span></button>
+      <button class="big" data-cmd="stats"><i data-i="info"></i><span>Estatísticas</span></button>
+    </div><div class="rg-label">Revisão</div></div>
+  </div>
+
+  <!-- VER -->
+  <div class="rpanel" data-panel="view">
+    <div class="rgroup"><div class="rg-body col">
+      <label class="sm chk"><input type="checkbox" id="vRulers" checked>Réguas</label>
+      <label class="sm chk"><input type="checkbox" id="vGrid" checked>Grelha</label>
+      <label class="sm chk"><input type="checkbox" id="vPorts">Pontos de ligação</label>
+    </div><div class="rg-label">Mostrar</div></div>
+    <div class="rgroup"><div class="rg-body col">
+      <label class="sm chk"><input type="checkbox" id="vSnap" checked>Ajustar à grelha</label>
+      <label class="sm chk"><input type="checkbox" id="vGuides" checked>Guias dinâmicas</label>
+      <label class="sm chk"><input type="checkbox" id="vAuto" checked>Ligação automática</label>
+    </div><div class="rg-label">Ajuda visual</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="zoomFit"><i data-i="fitPage"></i><span>Ajustar à janela</span></button>
+      <button class="big" data-cmd="zoomWidth"><i data-i="fitWidth"></i><span>Largura da página</span></button>
+      <button class="big" data-cmd="zoom100"><i data-i="zoom"></i><span>100%</span></button>
+      <button class="big" data-cmd="zoomSel"><i data-i="zoomSel"></i><span>Seleção</span></button>
+    </div><div class="rg-label">Zoom</div></div>
+    <div class="rgroup"><div class="rg-body col">
+      <label class="sm chk"><input type="checkbox" id="vShapes" checked>Formas</label>
+      <label class="sm chk"><input type="checkbox" id="vFormat" checked>Formatar</label>
+      <label class="sm chk"><input type="checkbox" id="vMini">Panorâmica</label>
+    </div><div class="rg-label">Painéis</div></div>
+    <div class="rgroup"><div class="rg-body">
+      <button class="big" data-cmd="help"><i data-i="help"></i><span>Ajuda e atalhos</span></button>
+    </div><div class="rg-label">Ajuda</div></div>
+  </div>
+</section>
+
+<!-- Área principal -->
+<main id="main">
+  <aside id="shapesPane">
+    <div class="pane-head">Formas <button class="pane-x" data-cmd="togglePane" data-arg="shapes" title="Fechar">×</button></div>
+    <div class="sp-search"><input id="shapeSearch" type="search" placeholder="Procurar formas…" aria-label="Procurar formas"></div>
+    <div id="stencils"></div>
+  </aside>
+
+  <section id="stage">
+    <canvas id="rulerTop" class="ruler"></canvas>
+    <canvas id="rulerLeft" class="ruler"></canvas>
+    <div id="rulerCorner"></div>
+    <div id="work">
+      <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Área de desenho">
+        <defs id="defs">
+          <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9e5" stroke-width="0.6"/></pattern>
+          <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gridMinor)"/><path d="M100 0H0V100" fill="none" stroke="#cfd8d2" stroke-width="0.9"/></pattern>
+          <filter id="pageShadow" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="2" stdDeviation="6" flood-color="#1b3326" flood-opacity=".18"/></filter>
+          <filter id="shShadow" x="-20%" y="-20%" width="150%" height="160%"><feDropShadow dx="2" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity=".22"/></filter>
+        </defs>
+        <g id="viewport">
+          <g id="pageLayer"></g>
+          <g id="sceneLayer"></g>
+          <g id="overlayLayer"></g>
+        </g>
+      </svg>
+      <div id="inlineEditor" contenteditable="true" spellcheck="false" hidden></div>
+      <div id="minimap" hidden><svg id="miniSvg"></svg><div id="miniView"></div></div>
+    </div>
+    <div id="pageBar">
+      <button class="pb-nav" data-cmd="prevPage" title="Página anterior">‹</button>
+      <button class="pb-nav" data-cmd="nextPage" title="Página seguinte">›</button>
+      <div id="pageTabs"></div>
+      <button class="pb-add" data-cmd="newPage" title="Inserir página">＋</button>
+    </div>
+  </section>
+
+  <aside id="formatPane">
+    <div class="pane-head"><span id="fpTitle">Formatar</span> <button class="pane-x" data-cmd="togglePane" data-arg="format" title="Fechar">×</button></div>
+    <div id="fpBody"></div>
+  </aside>
+</main>
+
+<footer id="statusbar">
+  <span id="stPage">Página 1 de 1</span>
+  <span id="stSel"></span>
+  <span id="stPos"></span>
+  <span class="st-spacer"></span>
+  <span id="stHint">Ctrl + roda: zoom · Espaço + arrastar: mover vista</span>
+  <button class="st-btn" data-cmd="zoomFit" title="Ajustar página à janela"><i data-i="fitPage"></i></button>
+  <button class="st-btn" data-cmd="zoomOut" title="Reduzir">−</button>
+  <input id="zoomSlider" type="range" min="0" max="100" value="50" aria-label="Zoom">
+  <button class="st-btn" data-cmd="zoomIn" title="Ampliar">+</button>
+  <button id="zoomPct" class="st-btn" data-cmd="zoom100" title="Zoom 100%">100%</button>
+</footer>
+</div>
+
+<!-- Backstage (Ficheiro) -->
+<div id="backstage" hidden>
+  <nav class="bs-nav">
+    <button class="bs-back" data-cmd="closeBackstage">← Voltar</button>
+    <button data-bs="new" class="active">Novo</button>
+    <button data-bs="open">Abrir</button>
+    <button data-cmd="save">Guardar</button>
+    <button data-cmd="saveAs">Guardar uma cópia</button>
+    <button data-cmd="exportDialog">Exportar</button>
+    <button data-cmd="print">Imprimir / PDF</button>
+    <span class="bs-sp"></span>
+    <button data-bs="about">Acerca de</button>
+  </nav>
+  <div class="bs-body">
+    <section data-bsp="new" class="active">
+      <h1>Novo</h1>
+      <div id="tplGallery" class="tpl-grid"></div>
+      <h2>Recentes</h2>
+      <div id="recentList" class="recent"></div>
+    </section>
+    <section data-bsp="open">
+      <h1>Abrir</h1>
+      <div class="open-actions">
+        <button class="primary" data-cmd="openFile"><i data-i="folder"></i>Procurar no computador…</button>
+        <p>Formatos: projeto Visio ISQAPAVE (.json), Organigrama Studio (.json/.html), Visio (.vsdx), lista de pessoas (.csv), imagens (PNG, JPG, SVG). Também pode largar o ficheiro em cima da área de desenho.</p>
+      </div>
+      <h2>Desenhos guardados neste navegador</h2>
+      <div id="openList" class="recent big"></div>
+    </section>
+    <section data-bsp="about">
+      <h1>Visio ISQAPAVE</h1>
+      <img src="assets/logo-isqapave.jpg" alt="" style="width:150px;margin:6px 0 14px">
+      <p>Editor de diagramas da ISQAPAVE: organigramas, fluxogramas, diagramas de rede e plantas simples. Funciona no navegador, sem instalação, e grava automaticamente neste computador.</p>
+      <p class="muted">Versão 2.0 · substitui o Organigrama Studio ISQAPAVE (os projetos antigos abrem diretamente).</p>
+    </section>
+  </div>
+</div>
+
+<!-- Menus suspensos e de contexto -->
+<div id="alignMenu" class="menu" hidden>
+  <button data-cmd="align" data-arg="left"><i data-i="alignL"></i>Alinhar à esquerda</button>
+  <button data-cmd="align" data-arg="centerX"><i data-i="alignC"></i>Alinhar ao centro</button>
+  <button data-cmd="align" data-arg="right"><i data-i="alignR"></i>Alinhar à direita</button>
+  <hr>
+  <button data-cmd="align" data-arg="top"><i data-i="alignT"></i>Alinhar ao topo</button>
+  <button data-cmd="align" data-arg="middle"><i data-i="alignM"></i>Alinhar ao meio</button>
+  <button data-cmd="align" data-arg="bottom"><i data-i="alignB"></i>Alinhar ao fundo</button>
+</div>
+<div id="posMenu" class="menu" hidden>
+  <button data-cmd="distribute" data-arg="x"><i data-i="distH"></i>Distribuir na horizontal</button>
+  <button data-cmd="distribute" data-arg="y"><i data-i="distV"></i>Distribuir na vertical</button>
+  <hr>
+  <button data-cmd="centerPage"><i data-i="position"></i>Centrar na página</button>
+  <button data-cmd="sameSize" data-arg="both"><i data-i="sameW"></i>Mesmo tamanho</button>
+  <hr>
+  <button data-cmd="rotate" data-arg="90"><i data-i="rotR"></i>Rodar 90°</button>
+  <button data-cmd="flip" data-arg="h"><i data-i="flipH"></i>Inverter horizontal</button>
+</div>
+<div id="ctxMenu" class="menu" hidden></div>
+
+<div id="dragGhost" hidden></div>
+<div id="toast" role="status"></div>
+<div id="modal" hidden><div class="modal-card"><div class="modal-head"><h2 id="modalTitle"></h2><button class="pane-x" data-cmd="closeModal">×</button></div><div id="modalBody"></div><div id="modalFoot"></div></div></div>
+<input type="file" id="fileInput" hidden accept=".json,.html,.htm,.vsdx,.csv,.tsv,.txt,.png,.jpg,.jpeg,.webp,.svg,.gif">
+<input type="file" id="imageInput" hidden accept=".png,.jpg,.jpeg,.webp,.svg,.gif">
+<div id="printArea"></div>
+
+<script src="js/core.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/shapes.js"></script>
+<script src="js/text.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/render.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/interact.js"></script>
+<script src="js/arrange.js"></script>
+<script src="js/legacy.js"></script>
+<script src="js/vsdx.js"></script>
+<script src="js/io.js"></script>
+<script src="js/template-isqapave.js"></script>
+<script src="js/templates.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

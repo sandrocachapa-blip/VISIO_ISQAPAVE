@@ -1,0 +1,56 @@
+# Visio ISQAPAVE
+
+Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, fluxogramas, fluxogramas interfuncionais, diagramas de rede e TI. Corre no navegador, sem instalação, e grava automaticamente no próprio computador (IndexedDB). Substitui o **Organigrama Studio ISQAPAVE**: os projetos antigos (.json ou o .html com o organigrama incorporado) abrem diretamente.
+
+## Funcionalidades
+
+- **Friso** com separadores Ficheiro, Base, Inserir, Design, Dispor, Dados e Ver.
+- **Painel de formas**: Básico, Fluxograma, Organigrama, Setas, Rede e TI (servidor, router, switch, firewall, NAS, impressora, Wi‑Fi, CCTV, terminal biométrico, UPS, rack…), Anotações e Contentores. Arrastar e largar ou clicar.
+- **Conectores colados** às formas (ângulo reto, reto, curvo), com pontos de ligação, ligação dinâmica, segmento do meio ajustável, setas, rótulos e cantos arredondados.
+- **Ligação automática**: setas azuis à volta da forma criam e ligam a forma seguinte.
+- **Texto rico** diretamente na forma: negrito, itálico, sublinhado, cor e tamanho por trecho.
+- Guias dinâmicas, ajuste à grelha, réguas em mm, rotação, inversão, grupos, bloqueio, ordem, alinhar, distribuir e igualar tamanhos.
+- **Esquema automático**: organigrama horizontal, compacto (subordinados em coluna) e fluxo da esquerda para a direita.
+- Várias **páginas** (separadores em baixo), tamanhos A5 a A1, Carta, Ofício e personalizado.
+- **Temas**, pincel de formatação, dados da forma (campos personalizados), procurar e substituir, panorâmica.
+- **Importar**: Visio .vsdx, Organigrama Studio, lista CSV/Excel (id; superior; função; nome), imagens.
+- **Exportar**: PDF/impressão em tamanho real, PNG (até 300 ppp), SVG, projeto .json, relatório CSV.
+
+## Estrutura
+
+```
+index.html            interface
+css/app.css           estilos
+js/core.js            estado, documento, histórico
+js/shapes.js          biblioteca de formas
+js/text.js            texto rico e quebra de linha
+js/geometry.js        pontos de ligação e encaminhamento dos conectores
+js/render.js          desenho SVG, seleção, réguas
+js/editor.js          edição de texto na forma
+js/interact.js        rato, teclado, arrastar
+js/arrange.js         comandos e esquema automático
+js/legacy.js          conversão do Organigrama Studio
+js/vsdx.js            importação Visio
+js/io.js              gravação, abrir, exportar, CSV
+js/templates.js       modelos (inclui o organigrama ISQAPAVE)
+js/ui.js, js/main.js  painéis, diálogos, arranque
+sw.js                 funcionamento offline
+```
+
+Não há passo de compilação: o site é estático e a Vercel publica a pasta tal como está.
+
+## Versão num só ficheiro
+
+```
+node tools/build-standalone.mjs
+```
+
+Gera `dist/Visio-ISQAPAVE.html`, que abre com duplo clique, sem Internet.
+
+## Desenvolvimento local
+
+```
+python3 -m http.server 8080
+```
+
+e abrir http://localhost:8080.
