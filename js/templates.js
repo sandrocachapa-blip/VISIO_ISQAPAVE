@@ -22,10 +22,17 @@ const block = (pg, a, b) => { const tb = sym(pg, 'titleBlock', 868, 748, TL('ISQ
 VI.TEMPLATES = [
   { id: 'blank', name: 'Desenho em branco', desc: 'Página A4 horizontal vazia', make: () => build('Desenho1', () => { }) },
   {
-    id: 'org-isqapave', name: 'Organigrama ISQAPAVE', desc: 'Organigrama Nominal Geral · Rev. 27', make: () => {
+    id: 'org-isqapave', name: 'Organigrama ISQAPAVE', desc: 'Organigrama Nominal Geral · 16-05-2026', make: () => {
+      const d = VI.validateDoc(VI.copy(VI.ORG_ISQAPAVE_2026));
+      d.id = VI.uid('d'); d.created = d.updated = new Date().toISOString();
+      return d;
+    },
+  },
+  {
+    id: 'org-isqapave-2024', name: 'Organigrama ISQAPAVE (2024)', desc: 'Versão anterior · Rev. 27 · 13-11-2024', make: () => {
       const d = VI.convertLegacy(VI.LEGACY_ISQAPAVE);
-      d.title = 'Organigrama Nominal Geral ISQAPAVE';
-      d.pages[0].name = 'Nominal Geral';
+      d.title = 'Organigrama ISQAPAVE — Rev. 27 (2024)';
+      d.pages[0].name = 'Nominal Geral · 13-11-2024';
       return d;
     },
   },
