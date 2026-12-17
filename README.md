@@ -12,7 +12,7 @@ Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, 
 - **Ligação automática**: setas azuis à volta da forma criam e ligam a forma seguinte.
 - **Texto rico** diretamente na forma: negrito, itálico, sublinhado, cor e tamanho por trecho.
 - Guias dinâmicas, ajuste à grelha, réguas em mm, rotação, inversão, grupos, bloqueio, ordem, alinhar, distribuir e igualar tamanhos.
-- **Organigramas ISQAPAVE**: Nominal Geral 16-05-2026 (predefinido), Geral Funcional 24-10-2023 (angolanização, com gradientes amarelo/verde e percentagens) e Rev. 27 de 2024 — todos editáveis.
+- **Organigramas ISQAPAVE**: Nominal Geral 16-05-2026 (predefinido), Geral Funcional 24-10-2023 (angolanização, com gradientes amarelo/verde e percentagens), Geral Funcional 31-12-2026 (percentagens recalculadas a partir dos Indicadores RH, sem o Departamento de Formação) e Rev. 27 de 2024 — todos editáveis.
 - **Esquema automático**: organigrama horizontal, compacto (subordinados em coluna) e fluxo da esquerda para a direita.
 - Várias **páginas** (separadores em baixo), tamanhos A5 a A1, Carta, Ofício e personalizado.
 - **Temas**, pincel de formatação, dados da forma (campos personalizados), procurar e substituir, panorâmica.
