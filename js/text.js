@@ -7,7 +7,20 @@ VI.fontStack = fam => {
   const f = fam || 'Segoe UI';
   return `"${f}", ${/Times|Georgia|Garamond|Playfair|Cambria/.test(f) ? 'Georgia, serif' : /Courier|Consolas|Mono/.test(f) ? 'Consolas, monospace' : '"Segoe UI", Arial, sans-serif'}`;
 };
-const measure = (t, sz, b, i, fam) => { ctx.font = fontStr(sz, b, i, fam); return ctx.measureText(t).width; };
+const mCache = new Map();
+let lastFont = '';
+const measure = (t, sz, b, i, fam) => {
+  const f = fontStr(sz, b, i, fam), k = f + '\u0001' + t;
+  let w = mCache.get(k);
+  if (w === undefined) {
+    if (f !== lastFont) { ctx.font = f; lastFont = f; }
+    w = ctx.measureText(t).width;
+    if (mCache.size > 20000) mCache.clear();
+    mCache.set(k, w);
+  }
+  return w;
+};
+document.fonts?.addEventListener?.('loadingdone', () => { mCache.clear(); lastFont = ''; });
 
 /* propriedades efectivas de um run */
 VI.runStyle = (s, r) => ({ b: r.b ?? s.bold, i: r.i ?? s.italic, u: r.u ?? s.underline, s: r.s ?? s.fs, c: r.c ?? s.fc });

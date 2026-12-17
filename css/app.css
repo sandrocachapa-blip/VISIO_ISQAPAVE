@@ -83,6 +83,7 @@ body.no-shapes #main{grid-template-columns:0 1fr 278px}
 body.no-format #main{grid-template-columns:236px 1fr 0}
 body.no-shapes.no-format #main{grid-template-columns:0 1fr 0}
 body.no-shapes #shapesPane,body.no-format #formatPane{display:none}
+#shapesPane{grid-column:1}#stage{grid-column:2}#formatPane{grid-column:3}#main>*{grid-row:1}
 aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #shapesPane{border-right:1px solid var(--line)}
 #formatPane{border-left:1px solid var(--line)}
@@ -109,9 +110,20 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 #rulerTop{grid-area:1/2;width:100%;height:20px}
 #rulerLeft{grid-area:2/1;width:20px;height:100%}
 .ruler{display:block}
-#work{grid-area:2/2;position:relative;overflow:hidden;min-width:0;min-height:0}
+#work{grid-area:2/2;position:relative;overflow:hidden;min-width:0;min-height:0;contain:strict}
 #work.dropping{outline:3px dashed #59a879;outline-offset:-6px}
-#canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;outline:none;background:#e9edeb}
+#canvas{position:relative;width:100%;height:100%;display:block;overflow:visible;transform-origin:0 0;touch-action:none;user-select:none;outline:none;background:transparent}
+#sceneLayer text{text-rendering:geometricPrecision}
+#stage{position:relative}
+.rmark{position:absolute;background:#d63c35;pointer-events:none;will-change:transform}
+#rulerMarkX{left:20px;top:0;width:1px;height:20px}
+#rulerMarkY{left:0;top:20px;width:20px;height:1px}
+body.no-rulers .rmark{display:none}
+.lbw{display:block;flex:none;height:18px}
+.lb{display:block;height:18px;line-height:18px;contain:strict;overflow:hidden;white-space:nowrap}
+#stPos{font-variant-numeric:tabular-nums}
+#pageLayer .grid{fill:none;stroke-width:1;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
+#pageLayer .pborder{fill:none;stroke:rgba(27,51,38,.2);stroke-width:1;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
 #canvas[data-tool=connector]{cursor:crosshair}
 #canvas[data-tool=text]{cursor:text}
 #canvas[data-tool=pan],#canvas.pan-ready{cursor:grab}
@@ -178,7 +190,7 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 .st-spacer{flex:1}
 #stHint{color:var(--muted)}
 .st-btn{padding:1px 6px;font-size:13px;color:#3d4b43}
-#zoomSlider{width:120px;accent-color:var(--brand)}
+#zoomSlider{width:120px;margin:2px;accent-color:var(--brand);vertical-align:middle}
 #zoomPct{min-width:46px}
 
 /* menus */

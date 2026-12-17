@@ -94,6 +94,7 @@ body.no-shapes #main{grid-template-columns:0 1fr 278px}
 body.no-format #main{grid-template-columns:236px 1fr 0}
 body.no-shapes.no-format #main{grid-template-columns:0 1fr 0}
 body.no-shapes #shapesPane,body.no-format #formatPane{display:none}
+#shapesPane{grid-column:1}#stage{grid-column:2}#formatPane{grid-column:3}#main>*{grid-row:1}
 aside{background:var(--panel);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 #shapesPane{border-right:1px solid var(--line)}
 #formatPane{border-left:1px solid var(--line)}
@@ -120,9 +121,20 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 #rulerTop{grid-area:1/2;width:100%;height:20px}
 #rulerLeft{grid-area:2/1;width:20px;height:100%}
 .ruler{display:block}
-#work{grid-area:2/2;position:relative;overflow:hidden;min-width:0;min-height:0}
+#work{grid-area:2/2;position:relative;overflow:hidden;min-width:0;min-height:0;contain:strict}
 #work.dropping{outline:3px dashed #59a879;outline-offset:-6px}
-#canvas{width:100%;height:100%;display:block;touch-action:none;user-select:none;outline:none;background:#e9edeb}
+#canvas{position:relative;width:100%;height:100%;display:block;overflow:visible;transform-origin:0 0;touch-action:none;user-select:none;outline:none;background:transparent}
+#sceneLayer text{text-rendering:geometricPrecision}
+#stage{position:relative}
+.rmark{position:absolute;background:#d63c35;pointer-events:none;will-change:transform}
+#rulerMarkX{left:20px;top:0;width:1px;height:20px}
+#rulerMarkY{left:0;top:20px;width:20px;height:1px}
+body.no-rulers .rmark{display:none}
+.lbw{display:block;flex:none;height:18px}
+.lb{display:block;height:18px;line-height:18px;contain:strict;overflow:hidden;white-space:nowrap}
+#stPos{font-variant-numeric:tabular-nums}
+#pageLayer .grid{fill:none;stroke-width:1;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
+#pageLayer .pborder{fill:none;stroke:rgba(27,51,38,.2);stroke-width:1;vector-effect:non-scaling-stroke;shape-rendering:crispEdges}
 #canvas[data-tool=connector]{cursor:crosshair}
 #canvas[data-tool=text]{cursor:text}
 #canvas[data-tool=pan],#canvas.pan-ready{cursor:grab}
@@ -189,7 +201,7 @@ body.no-rulers .ruler,body.no-rulers #rulerCorner{display:none}
 .st-spacer{flex:1}
 #stHint{color:var(--muted)}
 .st-btn{padding:1px 6px;font-size:13px;color:#3d4b43}
-#zoomSlider{width:120px;accent-color:var(--brand)}
+#zoomSlider{width:120px;margin:2px;accent-color:var(--brand);vertical-align:middle}
 #zoomPct{min-width:46px}
 
 /* menus */
@@ -317,7 +329,7 @@ body.sim-on #canvas.sim-click{cursor:pointer}
   </div>
   <input id="docTitle" aria-label="Nome do desenho" spellcheck="false">
   <span class="tb-spacer"></span>
-  <span id="saveState" class="tb-save">—</span>
+  <span class="lbw" style="width:270px;height:18px"><span id="saveState" class="tb-save lb" style="width:270px;height:18px;text-align:right">—</span></span>
   <button class="tb-share" data-cmd="exportDialog"><i data-i="export"></i>Exportar</button>
 </header>
 
@@ -580,9 +592,10 @@ body.sim-on #canvas.sim-click{cursor:pointer}
   <section id="stage">
     <canvas id="rulerTop" class="ruler"></canvas>
     <canvas id="rulerLeft" class="ruler"></canvas>
+    <div id="rulerMarkX" class="rmark"></div><div id="rulerMarkY" class="rmark"></div>
     <div id="rulerCorner"></div>
     <div id="work">
-      <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Área de desenho">
+            <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Área de desenho">
         <defs id="defs">
           <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9e5" stroke-width="0.6"/></pattern>
           <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gridMinor)"/><path d="M100 0H0V100" fill="none" stroke="#cfd8d2" stroke-width="0.9"/></pattern>
@@ -619,15 +632,15 @@ body.sim-on #canvas.sim-click{cursor:pointer}
 
 <footer id="statusbar">
   <span id="stPage">Página 1 de 1</span>
-  <span id="stSel"></span>
-  <span id="stPos"></span>
+  <span class="lbw" style="width:330px"><span id="stSel" class="lb" style="width:330px"></span></span>
+  <span class="lbw" style="width:190px"><span id="stPos" class="lb" style="width:190px"></span></span>
   <span class="st-spacer"></span>
   <span id="stHint">Ctrl + roda: zoom · Espaço + arrastar: mover vista</span>
   <button class="st-btn" data-cmd="zoomFit" title="Ajustar página à janela"><i data-i="fitPage"></i></button>
   <button class="st-btn" data-cmd="zoomOut" title="Reduzir">−</button>
-  <input id="zoomSlider" type="range" min="0" max="100" value="50" aria-label="Zoom">
+  <span class="lbw" style="width:124px"><span class="lb" style="width:124px"><input id="zoomSlider" type="range" min="0" max="100" value="50" aria-label="Zoom"></span></span>
   <button class="st-btn" data-cmd="zoomIn" title="Ampliar">+</button>
-  <button id="zoomPct" class="st-btn" data-cmd="zoom100" title="Zoom 100%">100%</button>
+  <button class="st-btn lbw" data-cmd="zoom100" title="Zoom 100%" style="width:52px;padding:0"><span id="zoomPct" class="lb" style="width:52px;text-align:center">100%</span></button>
 </footer>
 </div>
 
@@ -808,13 +821,13 @@ VI.undo = () => { if (!S.history.length) return; VI.finishEdit?.(true); S.future
 VI.redo = () => { if (!S.future.length) return; S.history.push(snap()); restore(S.future.pop()); VI.changed(true); VI.toast('Refeito'); };
 
 /* Notifica alteração: re-render e gravação automática */
-VI.changed = (structural = false) => {
+VI.changed = (structural = false, part = null) => {
   S.dirty = true;
   S.doc.updated = new Date().toISOString();
-  VI.requestRender();
+  VI.requestRender(structural ? null : part);
   VI.emit('change', structural);
 };
-VI.selectionChanged = () => { VI.requestRender(); VI.emit('selection'); };
+VI.selectionChanged = () => { VI.requestOverlay(); VI.emit('selection'); };
 
 VI.setSelection = ids => { S.sel = new Set(ids); VI.selectionChanged(); };
 VI.clearSelection = () => { if (S.sel.size) { S.sel.clear(); VI.selectionChanged(); } };
@@ -1219,7 +1232,20 @@ VI.fontStack = fam => {
   const f = fam || 'Segoe UI';
   return `"${f}", ${/Times|Georgia|Garamond|Playfair|Cambria/.test(f) ? 'Georgia, serif' : /Courier|Consolas|Mono/.test(f) ? 'Consolas, monospace' : '"Segoe UI", Arial, sans-serif'}`;
 };
-const measure = (t, sz, b, i, fam) => { ctx.font = fontStr(sz, b, i, fam); return ctx.measureText(t).width; };
+const mCache = new Map();
+let lastFont = '';
+const measure = (t, sz, b, i, fam) => {
+  const f = fontStr(sz, b, i, fam), k = f + '\u0001' + t;
+  let w = mCache.get(k);
+  if (w === undefined) {
+    if (f !== lastFont) { ctx.font = f; lastFont = f; }
+    w = ctx.measureText(t).width;
+    if (mCache.size > 20000) mCache.clear();
+    mCache.set(k, w);
+  }
+  return w;
+};
+document.fonts?.addEventListener?.('loadingdone', () => { mCache.clear(); lastFont = ''; });
 
 /* propriedades efectivas de um run */
 VI.runStyle = (s, r) => ({ b: r.b ?? s.bold, i: r.i ?? s.italic, u: r.u ?? s.underline, s: r.s ?? s.fs, c: r.c ?? s.fc });
@@ -1577,15 +1603,25 @@ VI.nearestPort = (s, x, y, maxD) => {
 'use strict';
 (() => {
 const S = VI.state;
-let raf = 0, full = false;
-const pS = new Set(), pC = new Set();
-/* part = { s: [ids de formas], c: [ids de ligações] } → só redesenha essas (arrastos); sem part → tudo */
+let raf = 0, full = false, ovl = false;
+const pS = new Set(), pM = new Set(), pC = new Set();
+const frame = () => {
+  raf = 0; const f = full, s = [...pS], m = [...pM].filter(i => !pS.has(i)), c = [...pC], o = ovl;
+  full = ovl = false; pS.clear(); pM.clear(); pC.clear();
+  if (f) VI.renderAll(); else if (s.length || m.length || c.length) VI.renderPartial(s, c, m); else if (o) VI.renderOverlay();
+};
+/* part = { s: [formas a redesenhar], m: [formas só movidas], c: [ligações] } → só toca nessas; sem part → tudo */
 VI.requestRender = part => {
-  if (part) { part.s?.forEach(i => pS.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
-  if (!raf) raf = requestAnimationFrame(() => {
-    raf = 0; const f = full, s = [...pS], c = [...pC]; full = false; pS.clear(); pC.clear();
-    if (f) VI.renderAll(); else VI.renderPartial(s, c);
-  });
+  if (part) { part.s?.forEach(i => pS.add(i)); part.m?.forEach(i => pM.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
+  if (!raf) raf = requestAnimationFrame(frame);
+};
+/* só a sobreposição (seleção, pegas, guias) — a cena não é redesenhada */
+VI.requestOverlay = () => { ovl = true; if (!raf) raf = requestAnimationFrame(frame); };
+/* formas + ligações que lhes tocam */
+VI.partFor = (ids, move) => {
+  const set = new Set(ids), c = [];
+  VI.conns().forEach(k => { if ((k.a.s && set.has(k.a.s)) || (k.b.s && set.has(k.b.s))) c.push(k.id); });
+  return move ? { m: [...set], c } : { s: [...set], c };
 };
 
 const DASH = (dash, sw) => {
@@ -1595,10 +1631,11 @@ const DASH = (dash, sw) => {
 VI.dashAttr = DASH;
 
 /* ---------- Formas ---------- */
+VI.shapeTransform = s => `translate(${VI.r2(s.x)} ${VI.r2(s.y)})${s.rot ? ` rotate(${VI.r2(s.rot)} ${VI.r2(s.w / 2)} ${VI.r2(s.h / 2)})` : ''}`;
 VI.shapeSVG = (s, o = {}) => {
   const d = VI.def(s), pre = o.idp || '';
   let defs = '', fill = s.fill || 'none';
-  if (s.grad && s.grad !== 'none' && fill !== 'none') {
+  if (s.grad && s.grad !== 'none' && fill !== 'none' && !o.mini) {
     const id = pre + 'g_' + s.id, f2 = s.fill2 || VI.theme().fill2;
     const gs = Array.isArray(s.gs) ? s.gs : [0, 1];
     defs = s.grad === 'h'
@@ -1623,10 +1660,10 @@ VI.shapeSVG = (s, o = {}) => {
     geom = d.draw(s.w, s.h, A1) + d.draw(s.w, s.h, A2);
   }
   if (s.flipH || s.flipV) geom = `<g transform="translate(${s.flipH ? s.w : 0} ${s.flipV ? s.h : 0}) scale(${s.flipH ? -1 : 1} ${s.flipV ? -1 : 1})">${geom}</g>`;
-  if (s.shadow && geom) geom = `<g filter="url(#${o.exp ? pre : ''}shShadow)">${geom}</g>`;
+  if (s.shadow && geom && !o.mini) geom = `<g filter="url(#${o.exp ? pre : ''}shShadow)">${geom}</g>`;
   const hidden = S.editing && S.editing.id === s.id && !o.exp;
-  const txt = hidden ? '' : VI.textSVG(s);
-  const tr = `translate(${VI.r2(s.x)} ${VI.r2(s.y)})${s.rot ? ` rotate(${VI.r2(s.rot)} ${VI.r2(s.w / 2)} ${VI.r2(s.h / 2)})` : ''}`;
+  const txt = hidden || o.mini ? '' : VI.textSVG(s);
+  const tr = VI.shapeTransform(s);
   return `<g ${o.exp ? '' : `data-s="${s.id}" `}transform="${tr}"${s.opacity < 1 ? ` opacity="${s.opacity}"` : ''}>${defs ? `<defs>${defs}</defs>` : ''}${geom}${txt}</g>`;
 };
 
@@ -1692,12 +1729,16 @@ VI.sceneSVG = (pg, o = {}) => VI.withPage(o.doc || S.doc, pg, () => {
   return conts.map(s => VI.shapeSVG(s, o)).join('') + rest.map(s => VI.shapeSVG(s, o)).join('') + pg.conns.map(c => VI.connSVG(c, { ...o, bg: pg.bg })).join('');
 });
 
-let pageKey = '';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const toEl = html => { const g = document.createElementNS(SVGNS, 'g'); g.innerHTML = html; return g.firstElementChild; };
-VI.renderPartial = (sids, cids) => {
+VI.renderPartial = (sids, cids, mids = []) => {
   if (!S.doc) return;
   const layer = $('sceneLayer'), pg = VI.page();
+  for (const id of mids) {   // só mudou de sítio: basta atualizar a transformação
+    const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
+    if (!s || !el) return VI.renderAll();
+    el.setAttribute('transform', VI.shapeTransform(s));
+  }
   for (const id of sids) {
     const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
     if (!s || !el) return VI.renderAll();
@@ -1709,14 +1750,12 @@ VI.renderPartial = (sids, cids) => {
     el.replaceWith(toEl(VI.connSVG(c, { bg: pg.bg })));
   }
   VI.renderOverlay();
+  if (S.opts.rulers) VI.drawRulers();
   VI.emit('render', true);
 };
 VI.renderAll = () => {
   if (!S.doc) return;
-  const pg = VI.page(), ps = VI.pageSize(pg);
-  const key = [ps.w, ps.h, pg.bg, S.opts.grid].join('|');
-  if (key !== pageKey || !$('pageLayer').firstChild) $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
-  pageKey = key;
+  const pg = VI.page();
   $('sceneLayer').innerHTML = VI.sceneSVG(pg);
   VI.renderOverlay();
   VI.applyView();
@@ -1777,7 +1816,8 @@ VI.renderOverlay = () => {
   } else if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
     const g = 16 * k, a = 6 * k, cx = hv.x + hv.w / 2, cy = hv.y + hv.h / 2;
     const arr = [[cx, hv.y - g, 0, -1], [hv.x + hv.w + g, cy, 1, 0], [cx, hv.y + hv.h + g + (VI.def(hv).kind === 'icon' && VI.hasText(hv) ? 22 : 0), 0, 1], [hv.x - g, cy, -1, 0]];
-    arr.forEach(([x, y, dx, dy], i) => out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));
+    const isSel = sel.length === 1 && sel[0] === hv;   // na forma selecionada a seta de cima daria por cima da pega de rotação
+    arr.forEach(([x, y, dx, dy], i) => (isSel && i === 0) || out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));
   }
   if (D?.target) {
     const t = D.target.shape;
@@ -1791,19 +1831,83 @@ VI.renderOverlay = () => {
 };
 
 /* ---------- Vista ---------- */
+/* A página (fundo, sombra e grelha) é desenhada num <canvas> por baixo do SVG: muito mais leve do que filtros/padrões SVG */
+const fitCanvas = cv => {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv._w ?? (cv._w = cv.clientWidth), H = cv._h ?? (cv._h = cv.clientHeight);
+  const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  return { W, H, dpr };
+};
+/* Página: retângulo + sombra simples + grelha em linhas (sem filtros nem padrões SVG, que são muito pesados) */
+let pageKey = '';
+const syncPage = () => {
+  if (!S.doc) return;
+  const pg = VI.page(), ps = VI.pageSize(pg), z = S.view.z, minor = 20 * z >= 7, major = 100 * z >= 7;
+  const key = [ps.w, ps.h, pg.bg, S.opts.grid, minor, major].join('|');
+  if (key === pageKey && $('pageLayer').firstChild) return; pageKey = key;
+  const W = ps.w, H = ps.h;
+  let h = '';
+  for (let i = 4; i >= 1; i--) h += `<rect x="${-i * 1.2}" y="${-i * 1.2 + 2.5}" width="${W + i * 2.4}" height="${H + i * 2.4}" rx="${i}" fill="#1b3326" fill-opacity=".04"/>`;
+  h += `<rect x="0" y="0" width="${W}" height="${H}" fill="${pg.bg || '#fff'}"/>`;
+  if (S.opts.grid) {
+    const lines = (step, skip) => { let d = ''; for (let x = step; x < W; x += step) if (!skip || x % skip) d += `M${x} 0V${H}`; for (let y = step; y < H; y += step) if (!skip || y % skip) d += `M0 ${y}H${W}`; return d; };
+    if (minor) h += `<path class="grid" stroke="#e6ebe8" d="${lines(20, 100)}"/>`;
+    if (major) h += `<path class="grid" stroke="#d2dad5" d="${lines(100, 0)}"/>`;
+  }
+  h += `<rect class="pborder" x="0" y="0" width="${W}" height="${H}"/>`;
+  $('pageLayer').innerHTML = h;
+};
+/* Vista "confirmada" = a que está aplicada dentro do SVG. Durante um gesto (roda do rato, arrastar a vista) o SVG
+   inteiro é só deslocado/escalado por CSS — trabalho da placa gráfica, sem redesenhar — e confirma-se quando o gesto pára. */
+let cv = { x: 0, y: 0, z: 1 }, fast = false, commitT = 0;
 VI.applyView = () => {
   const v = S.view;
-  $('viewport').setAttribute('transform', `translate(${VI.r2(v.x)} ${VI.r2(v.y)}) scale(${v.z})`);
+  v.x = Math.round(v.x); v.y = Math.round(v.y);
+  clearTimeout(commitT);
+  if (fast) { const c = $('canvas'); c.style.transform = ''; c.style.willChange = ''; fast = false; }
+  $('viewport').setAttribute('transform', `translate(${v.x} ${v.y}) scale(${v.z})`);
+  cv = { x: v.x, y: v.y, z: v.z };
+  syncPage();
   VI.drawRulers();
   VI.emit('view');
 };
-VI.screenToWorld = (cx, cy) => { const b = $('canvas').getBoundingClientRect(); return { x: (cx - b.left - S.view.x) / S.view.z, y: (cy - b.top - S.view.y) / S.view.z }; };
+const fastView = () => {
+  const v = S.view, k = v.z / cv.z;
+  if (k < .6 || k > 2.5) { VI.renderOverlay(); return VI.applyView(); }   // demasiado longe da vista confirmada: redesenhar já
+  const c = $('canvas');
+  if (!fast) { c.style.willChange = 'transform'; fast = true; }
+  c.style.transform = `translate(${VI.r2(v.x - k * cv.x)}px,${VI.r2(v.y - k * cv.y)}px) scale(${k})`;
+  VI.drawRulers();
+  VI.emit('view');
+  clearTimeout(commitT); commitT = setTimeout(VI.flushView, 140);
+};
+/* confirma já a vista (antes de cliques, no fim de um arrasto, etc.) */
+VI.flushView = () => { if (!fast) return; VI.renderOverlay(); VI.applyView(); VI.positionEditor?.(); };
+/* junta vários pedidos de vista num só por fotograma; gesture = usar o modo rápido por CSS */
+let vraf = 0, vOvl = false, vFast = true;
+VI.requestView = (overlay = false, gesture = false) => {
+  vOvl ||= overlay; vFast &&= gesture;
+  if (!vraf) vraf = requestAnimationFrame(() => {
+    vraf = 0; const g = vFast; vFast = true;
+    if (g) { vOvl = false; fastView(); } else { if (vOvl) VI.renderOverlay(); vOvl = false; VI.applyView(); }
+    VI.positionEditor?.();
+  });
+};
+/* posição da área de trabalho no ecrã em cache (evita recalcular o layout a cada movimento do rato) */
+let cRect = null;
+VI.canvasRect = () => cRect || (cRect = $('work').getBoundingClientRect());
+VI.invalidateRect = () => { cRect = null; for (const id of ['rulerTop', 'rulerLeft']) { const c = $(id); if (c) c._w = c._h = null; } };
+window.addEventListener('resize', VI.invalidateRect);
+window.addEventListener('scroll', VI.invalidateRect, true);
+window.addEventListener('pointerdown', () => { VI.invalidateRect(); VI.flushView(); }, true);
+VI.screenToWorld = (cx, cy) => { const b = VI.canvasRect(); return { x: (cx - b.left - S.view.x) / S.view.z, y: (cy - b.top - S.view.y) / S.view.z }; };
 VI.worldToScreen = (x, y) => ({ x: x * S.view.z + S.view.x, y: y * S.view.z + S.view.y });
-VI.zoomAt = (nz, px, py) => {
+VI.zoomAt = (nz, px, py, gesture = false) => {
   const w = $('work'); px ??= w.clientWidth / 2; py ??= w.clientHeight / 2;
   const old = S.view.z; nz = VI.clamp(nz, .05, 16);
   S.view.x = px - (px - S.view.x) * nz / old; S.view.y = py - (py - S.view.y) * nz / old; S.view.z = nz;
-  VI.renderOverlay(); VI.applyView(); VI.positionEditor?.();
+  VI.requestView(true, gesture);
 };
 VI.zoomToBox = (b, pad = 40) => {
   const w = $('work'); if (!w.clientWidth) return;
@@ -1824,8 +1928,7 @@ VI.drawRulers = () => {
   const minor = major / (String(major)[0] === '5' ? 5 : 10);
   const sel = VI.selShapes(), sb = sel.length ? VI.unionBox(sel) : null;
   const draw = (cv, horiz) => {
-    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const { W, H } = fitCanvas(cv); if (!W || !H) return;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = '#f7f9f8'; g.fillRect(0, 0, W, H);
     const off = horiz ? S.view.x : S.view.y, len = horiz ? W : H, thick = horiz ? H : W;
@@ -1847,7 +1950,6 @@ VI.drawRulers = () => {
       }
     }
     g.stroke();
-    if (S.pointer) { const pp = off + (horiz ? S.pointer.x : S.pointer.y) * S.view.z; g.strokeStyle = '#d63c35'; g.beginPath(); horiz ? (g.moveTo(pp, 0), g.lineTo(pp, H)) : (g.moveTo(0, pp), g.lineTo(W, pp)); g.stroke(); }
     g.strokeStyle = '#c9d2cd'; g.beginPath(); horiz ? (g.moveTo(0, H - .5), g.lineTo(W, H - .5)) : (g.moveTo(W - .5, 0), g.lineTo(W - .5, H)); g.stroke();
   };
   draw(top, true); draw(left, false);
@@ -1862,7 +1964,7 @@ VI.renderMini = () => {
   const m = $('minimap'); if (m.hidden) return;
   const b = VI.miniBox(), ps = VI.pageSize(), sv = $('miniSvg');
   sv.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
-  sv.innerHTML = `<rect width="${ps.w}" height="${ps.h}" fill="${VI.page().bg}" stroke="#b9c4be" stroke-width="${b.w / 200}"/>${VI.sceneSVG(VI.page(), { exp: true, idp: 'm_' })}`;
+  sv.innerHTML = `<rect width="${ps.w}" height="${ps.h}" fill="${VI.page().bg}" stroke="#b9c4be" stroke-width="${b.w / 200}"/>${VI.sceneSVG(VI.page(), { exp: true, idp: 'm_', mini: true })}`;
   VI.positionMiniView();
 };
 VI.positionMiniView = () => {
@@ -2207,7 +2309,7 @@ let lastHover = null, rulerRaf = 0;
 window.addEventListener('pointermove', e => {
   const inCanvas = e.target === svg || svg.contains(e.target);
   const p = VI.screenToWorld(e.clientX, e.clientY);
-  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers && !rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.drawRulers(); }); }
+  if (inCanvas || S.drag) { S.pointer = p; if (!rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.emit('pointer', S.pointer); }); }
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
@@ -2224,7 +2326,7 @@ window.addEventListener('pointermove', e => {
   if (!D.moved) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < TH) return; D.moved = true; if (D.commitOnMove) { if (D.kind === 'newconn') { /* compromisso no fim */ } else VI.commit(); } }
   const alt = e.altKey;
   switch (D.kind) {
-    case 'pan': S.view.x = D.vx + e.clientX - D.sx; S.view.y = D.vy + e.clientY - D.sy; VI.applyView(); VI.positionEditor(); return;
+    case 'pan': S.view.x = D.vx + e.clientX - D.sx; S.view.y = D.vy + e.clientY - D.sy; VI.requestView(false, true); return;
     case 'move': {
       const r = snapMove(D, p.x - D.p0.x, p.y - D.p0.y, alt);
       D.items.forEach(o => { o.s.x = VI.r2(o.x + r.dx); o.s.y = VI.r2(o.y + r.dy); });
@@ -2244,12 +2346,12 @@ window.addEventListener('pointermove', e => {
       S.sel = new Set(D.prior);
       VI.shapes().forEach(s => { if (inside(VI.bbox(s))) VI.groupOf(s).forEach(g => S.sel.add(g.id)); });
       VI.conns().forEach(c => { const g = VI.connGeom(c); if (inside({ x: Math.min(g.A.x, g.B.x), y: Math.min(g.A.y, g.B.y), w: Math.abs(g.A.x - g.B.x), h: Math.abs(g.A.y - g.B.y) })) S.sel.add(c.id); });
-      VI.renderOverlay(); VI.emit('selection'); return;
+      VI.requestOverlay(); VI.emit('selection'); return;
     }
     case 'newconn': {
       const t = findTarget(p, D.exclude); D.target = t; S.hover = t ? t.shape : null;
       D.conn.b = endFromTarget(t, p);
-      VI.renderOverlay(); return;
+      VI.requestOverlay(); return;
     }
     case 'endpoint': {
       const other = D.c[D.end === 'a' ? 'b' : 'a'];
@@ -2273,7 +2375,7 @@ function partOf(D) {
   VI.conns().forEach(c => { if ((c.a.s && ids.has(c.a.s)) || (c.b.s && ids.has(c.b.s))) cids.push(c.id); });
   (D.conns || []).forEach(o => cids.push(o.c.id));
   (D.mids || []).forEach(o => cids.push(o.c.id));
-  return (D._part = { s: sids, c: [...new Set(cids)] });
+  return (D._part = D.kind === 'move' || D.kind === 'rotate' ? { m: sids, c: [...new Set(cids)] } : { s: sids, c: [...new Set(cids)] });
 }
 
 function doResize(D, p, shift, alt) {
@@ -2312,6 +2414,7 @@ function doResize(D, p, shift, alt) {
 window.addEventListener('pointerup', e => {
   const D = S.drag; if (!D) return;
   S.drag = null; svg.classList.remove('panning');
+  if (D.kind === 'pan') VI.flushView();
   if (D.kind === 'newconn') {
     const c = D.conn, list = VI.page().conns;
     if (D.moved) {
@@ -2333,8 +2436,8 @@ window.addEventListener('pointerup', e => {
     if (s && S.sel.size > 1) { S.sel = new Set(VI.groupOf(s).map(x => x.id)); }
     else if (s && S.sel.size === 1 && !s.locked && s.type !== 'image' && S.tool === 'pointer') { lastDown = null; VI.beginEdit(s.id); return; }
   }
-  if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed();
-  VI.requestRender(); VI.emit('selection');
+  if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed(false, partOf(D));
+  VI.requestOverlay(); VI.emit('selection');
 });
 
 /* ---------- ligação automática ---------- */
@@ -2384,12 +2487,13 @@ svg.addEventListener('dblclick', e => {
 });
 
 /* ---------- roda ---------- */
-svg.addEventListener('wheel', e => {
+work.addEventListener('wheel', e => {
+  if (e.target.closest?.('#minimap')) return;
   e.preventDefault();
-  if (e.ctrlKey || e.metaKey) { const b = svg.getBoundingClientRect(); VI.zoomAt(S.view.z * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0022)), e.clientX - b.left, e.clientY - b.top); return; }
+  if (e.ctrlKey || e.metaKey) { const b = VI.canvasRect(); VI.zoomAt(S.view.z * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0022)), e.clientX - b.left, e.clientY - b.top, true); return; }
   const k = e.deltaMode ? 30 : 1;
   S.view.x -= (e.shiftKey ? e.deltaY : e.deltaX) * k; S.view.y -= (e.shiftKey ? 0 : e.deltaY) * k;
-  VI.applyView(); VI.positionEditor(); VI.renderOverlay();
+  VI.requestView(false, true);
 }, { passive: false });
 
 /* ---------- menu de contexto ---------- */
@@ -2434,7 +2538,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const st = e.shiftKey ? 1 : VI.UPM, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
     const ss = VI.selShapes().filter(s => !s.locked); if (!ss.length) return;
-    VI.commit(); ss.forEach(s => { s.x += dx; s.y += dy; }); VI.changed(); return;
+    VI.commit(); ss.forEach(s => { s.x += dx; s.y += dy; }); VI.changed(false, VI.partFor(ss.map(s => s.id), true)); return;
   }
   // começar a escrever numa forma selecionada
   if (e.key.length === 1 && !e.altKey) {
@@ -2472,7 +2576,7 @@ work.addEventListener('drop', e => {
 
 VI.viewCenter = () => VI.screenToWorld(work.getBoundingClientRect().left + work.clientWidth / 2, work.getBoundingClientRect().top + work.clientHeight / 2);
 VI.setTool = t => { S.tool = t; svg.dataset.tool = t; VI.emit('tool', t); VI.renderOverlay(); };
-new ResizeObserver(() => { VI.applyView(); VI.positionMiniView?.(); }).observe(work);
+new ResizeObserver(() => { VI.invalidateRect(); VI.applyView(); VI.positionMiniView?.(); }).observe(work);
 })();
 
 </script>
@@ -4477,7 +4581,11 @@ C.nextPage = () => VI.switchPage(S.pageIndex + 1);
 const z2s = z => Math.round(50 + Math.log2(z) * 50 / 4); const s2z = v => 2 ** ((v - 50) * 4 / 50);
 $('zoomSlider').oninput = () => VI.zoomAt(s2z(+$('zoomSlider').value));
 VI.on('view', () => { $('zoomPct').textContent = Math.round(S.view.z * 100 * VI.UPM / 3.78) + '%'; $('zoomSlider').value = z2s(S.view.z); });
-VI.on('pointer', p => { $('stPos').textContent = `X ${VI.toMm(p.x).toFixed(1)} · Y ${VI.toMm(p.y).toFixed(1)} mm`; });
+VI.on('pointer', p => {
+  if (!p) return;
+  $('stPos').textContent = `X ${VI.toMm(p.x).toFixed(1)} · Y ${VI.toMm(p.y).toFixed(1)} mm`;
+  if (S.opts.rulers) { $('rulerMarkX').style.transform = `translateX(${Math.round(p.x * S.view.z + S.view.x)}px)`; $('rulerMarkY').style.transform = `translateY(${Math.round(p.y * S.view.z + S.view.y)}px)`; }
+});
 const statusSel = () => {
   const ss = VI.selShapes(), cs = VI.selConns();
   if (ss.length === 1) { const s = ss[0]; $('stSel').textContent = `Largura ${VI.toMm(s.w).toFixed(1)} · Altura ${VI.toMm(s.h).toFixed(1)} mm · Ângulo ${VI.r2(s.rot || 0)}°`; }
@@ -4711,8 +4819,15 @@ VI.on('simstate', () => {
 });
 
 /* ---------- ligações a eventos ---------- */
-VI.on('selection', () => { syncRibbon(); renderFormat(); statusSel(); VI.drawRulers(); });
-VI.on('change', () => { syncRibbon(); renderFormat(); statusSel(); renderPages(); });
+/* a interface (friso, painel de formatação, barra de estado) atualiza no máximo uma vez por fotograma */
+let uiRaf = 0, uiPages = false;
+const uiSync = pages => {
+  uiPages ||= pages;
+  if (uiRaf) return;
+  uiRaf = requestAnimationFrame(() => { uiRaf = 0; syncRibbon(); renderFormat(); statusSel(); if (uiPages) renderPages(); uiPages = false; VI.drawRulers(); });
+};
+VI.on('selection', () => uiSync(false));
+VI.on('change', () => uiSync(true));
 VI.on('page', () => { renderPages(); syncRibbon(); renderFormat(); statusSel(); });
 VI.on('doc', () => { renderPages(); syncRibbon(); renderFormat(); statusSel(); thumbCacheReset(); });
 VI.on('tool', syncRibbon); VI.on('painter', () => { syncRibbon(); $('canvas').classList.toggle('painter', !!S.painter); });

@@ -24,7 +24,7 @@
   </div>
   <input id="docTitle" aria-label="Nome do desenho" spellcheck="false">
   <span class="tb-spacer"></span>
-  <span id="saveState" class="tb-save">—</span>
+  <span class="lbw" style="width:270px;height:18px"><span id="saveState" class="tb-save lb" style="width:270px;height:18px;text-align:right">—</span></span>
   <button class="tb-share" data-cmd="exportDialog"><i data-i="export"></i>Exportar</button>
 </header>
 
@@ -287,9 +287,10 @@
   <section id="stage">
     <canvas id="rulerTop" class="ruler"></canvas>
     <canvas id="rulerLeft" class="ruler"></canvas>
+    <div id="rulerMarkX" class="rmark"></div><div id="rulerMarkY" class="rmark"></div>
     <div id="rulerCorner"></div>
     <div id="work">
-      <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Área de desenho">
+            <svg id="canvas" xmlns="http://www.w3.org/2000/svg" tabindex="0" aria-label="Área de desenho">
         <defs id="defs">
           <pattern id="gridMinor" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#e3e9e5" stroke-width="0.6"/></pattern>
           <pattern id="gridMajor" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#gridMinor)"/><path d="M100 0H0V100" fill="none" stroke="#cfd8d2" stroke-width="0.9"/></pattern>
@@ -326,15 +327,15 @@
 
 <footer id="statusbar">
   <span id="stPage">Página 1 de 1</span>
-  <span id="stSel"></span>
-  <span id="stPos"></span>
+  <span class="lbw" style="width:330px"><span id="stSel" class="lb" style="width:330px"></span></span>
+  <span class="lbw" style="width:190px"><span id="stPos" class="lb" style="width:190px"></span></span>
   <span class="st-spacer"></span>
   <span id="stHint">Ctrl + roda: zoom · Espaço + arrastar: mover vista</span>
   <button class="st-btn" data-cmd="zoomFit" title="Ajustar página à janela"><i data-i="fitPage"></i></button>
   <button class="st-btn" data-cmd="zoomOut" title="Reduzir">−</button>
-  <input id="zoomSlider" type="range" min="0" max="100" value="50" aria-label="Zoom">
+  <span class="lbw" style="width:124px"><span class="lb" style="width:124px"><input id="zoomSlider" type="range" min="0" max="100" value="50" aria-label="Zoom"></span></span>
   <button class="st-btn" data-cmd="zoomIn" title="Ampliar">+</button>
-  <button id="zoomPct" class="st-btn" data-cmd="zoom100" title="Zoom 100%">100%</button>
+  <button class="st-btn lbw" data-cmd="zoom100" title="Zoom 100%" style="width:52px;padding:0"><span id="zoomPct" class="lb" style="width:52px;text-align:center">100%</span></button>
 </footer>
 </div>
 

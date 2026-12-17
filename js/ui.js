@@ -344,7 +344,11 @@ C.nextPage = () => VI.switchPage(S.pageIndex + 1);
 const z2s = z => Math.round(50 + Math.log2(z) * 50 / 4); const s2z = v => 2 ** ((v - 50) * 4 / 50);
 $('zoomSlider').oninput = () => VI.zoomAt(s2z(+$('zoomSlider').value));
 VI.on('view', () => { $('zoomPct').textContent = Math.round(S.view.z * 100 * VI.UPM / 3.78) + '%'; $('zoomSlider').value = z2s(S.view.z); });
-VI.on('pointer', p => { $('stPos').textContent = `X ${VI.toMm(p.x).toFixed(1)} · Y ${VI.toMm(p.y).toFixed(1)} mm`; });
+VI.on('pointer', p => {
+  if (!p) return;
+  $('stPos').textContent = `X ${VI.toMm(p.x).toFixed(1)} · Y ${VI.toMm(p.y).toFixed(1)} mm`;
+  if (S.opts.rulers) { $('rulerMarkX').style.transform = `translateX(${Math.round(p.x * S.view.z + S.view.x)}px)`; $('rulerMarkY').style.transform = `translateY(${Math.round(p.y * S.view.z + S.view.y)}px)`; }
+});
 const statusSel = () => {
   const ss = VI.selShapes(), cs = VI.selConns();
   if (ss.length === 1) { const s = ss[0]; $('stSel').textContent = `Largura ${VI.toMm(s.w).toFixed(1)} · Altura ${VI.toMm(s.h).toFixed(1)} mm · Ângulo ${VI.r2(s.rot || 0)}°`; }
@@ -578,8 +582,15 @@ VI.on('simstate', () => {
 });
 
 /* ---------- ligações a eventos ---------- */
-VI.on('selection', () => { syncRibbon(); renderFormat(); statusSel(); VI.drawRulers(); });
-VI.on('change', () => { syncRibbon(); renderFormat(); statusSel(); renderPages(); });
+/* a interface (friso, painel de formatação, barra de estado) atualiza no máximo uma vez por fotograma */
+let uiRaf = 0, uiPages = false;
+const uiSync = pages => {
+  uiPages ||= pages;
+  if (uiRaf) return;
+  uiRaf = requestAnimationFrame(() => { uiRaf = 0; syncRibbon(); renderFormat(); statusSel(); if (uiPages) renderPages(); uiPages = false; VI.drawRulers(); });
+};
+VI.on('selection', () => uiSync(false));
+VI.on('change', () => uiSync(true));
 VI.on('page', () => { renderPages(); syncRibbon(); renderFormat(); statusSel(); });
 VI.on('doc', () => { renderPages(); syncRibbon(); renderFormat(); statusSel(); thumbCacheReset(); });
 VI.on('tool', syncRibbon); VI.on('painter', () => { syncRibbon(); $('canvas').classList.toggle('painter', !!S.painter); });

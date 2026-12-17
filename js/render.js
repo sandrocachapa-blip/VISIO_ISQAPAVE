@@ -2,15 +2,25 @@
 'use strict';
 (() => {
 const S = VI.state;
-let raf = 0, full = false;
-const pS = new Set(), pC = new Set();
-/* part = { s: [ids de formas], c: [ids de ligações] } → só redesenha essas (arrastos); sem part → tudo */
+let raf = 0, full = false, ovl = false;
+const pS = new Set(), pM = new Set(), pC = new Set();
+const frame = () => {
+  raf = 0; const f = full, s = [...pS], m = [...pM].filter(i => !pS.has(i)), c = [...pC], o = ovl;
+  full = ovl = false; pS.clear(); pM.clear(); pC.clear();
+  if (f) VI.renderAll(); else if (s.length || m.length || c.length) VI.renderPartial(s, c, m); else if (o) VI.renderOverlay();
+};
+/* part = { s: [formas a redesenhar], m: [formas só movidas], c: [ligações] } → só toca nessas; sem part → tudo */
 VI.requestRender = part => {
-  if (part) { part.s?.forEach(i => pS.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
-  if (!raf) raf = requestAnimationFrame(() => {
-    raf = 0; const f = full, s = [...pS], c = [...pC]; full = false; pS.clear(); pC.clear();
-    if (f) VI.renderAll(); else VI.renderPartial(s, c);
-  });
+  if (part) { part.s?.forEach(i => pS.add(i)); part.m?.forEach(i => pM.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
+  if (!raf) raf = requestAnimationFrame(frame);
+};
+/* só a sobreposição (seleção, pegas, guias) — a cena não é redesenhada */
+VI.requestOverlay = () => { ovl = true; if (!raf) raf = requestAnimationFrame(frame); };
+/* formas + ligações que lhes tocam */
+VI.partFor = (ids, move) => {
+  const set = new Set(ids), c = [];
+  VI.conns().forEach(k => { if ((k.a.s && set.has(k.a.s)) || (k.b.s && set.has(k.b.s))) c.push(k.id); });
+  return move ? { m: [...set], c } : { s: [...set], c };
 };
 
 const DASH = (dash, sw) => {
@@ -20,10 +30,11 @@ const DASH = (dash, sw) => {
 VI.dashAttr = DASH;
 
 /* ---------- Formas ---------- */
+VI.shapeTransform = s => `translate(${VI.r2(s.x)} ${VI.r2(s.y)})${s.rot ? ` rotate(${VI.r2(s.rot)} ${VI.r2(s.w / 2)} ${VI.r2(s.h / 2)})` : ''}`;
 VI.shapeSVG = (s, o = {}) => {
   const d = VI.def(s), pre = o.idp || '';
   let defs = '', fill = s.fill || 'none';
-  if (s.grad && s.grad !== 'none' && fill !== 'none') {
+  if (s.grad && s.grad !== 'none' && fill !== 'none' && !o.mini) {
     const id = pre + 'g_' + s.id, f2 = s.fill2 || VI.theme().fill2;
     const gs = Array.isArray(s.gs) ? s.gs : [0, 1];
     defs = s.grad === 'h'
@@ -48,10 +59,10 @@ VI.shapeSVG = (s, o = {}) => {
     geom = d.draw(s.w, s.h, A1) + d.draw(s.w, s.h, A2);
   }
   if (s.flipH || s.flipV) geom = `<g transform="translate(${s.flipH ? s.w : 0} ${s.flipV ? s.h : 0}) scale(${s.flipH ? -1 : 1} ${s.flipV ? -1 : 1})">${geom}</g>`;
-  if (s.shadow && geom) geom = `<g filter="url(#${o.exp ? pre : ''}shShadow)">${geom}</g>`;
+  if (s.shadow && geom && !o.mini) geom = `<g filter="url(#${o.exp ? pre : ''}shShadow)">${geom}</g>`;
   const hidden = S.editing && S.editing.id === s.id && !o.exp;
-  const txt = hidden ? '' : VI.textSVG(s);
-  const tr = `translate(${VI.r2(s.x)} ${VI.r2(s.y)})${s.rot ? ` rotate(${VI.r2(s.rot)} ${VI.r2(s.w / 2)} ${VI.r2(s.h / 2)})` : ''}`;
+  const txt = hidden || o.mini ? '' : VI.textSVG(s);
+  const tr = VI.shapeTransform(s);
   return `<g ${o.exp ? '' : `data-s="${s.id}" `}transform="${tr}"${s.opacity < 1 ? ` opacity="${s.opacity}"` : ''}>${defs ? `<defs>${defs}</defs>` : ''}${geom}${txt}</g>`;
 };
 
@@ -117,12 +128,16 @@ VI.sceneSVG = (pg, o = {}) => VI.withPage(o.doc || S.doc, pg, () => {
   return conts.map(s => VI.shapeSVG(s, o)).join('') + rest.map(s => VI.shapeSVG(s, o)).join('') + pg.conns.map(c => VI.connSVG(c, { ...o, bg: pg.bg })).join('');
 });
 
-let pageKey = '';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const toEl = html => { const g = document.createElementNS(SVGNS, 'g'); g.innerHTML = html; return g.firstElementChild; };
-VI.renderPartial = (sids, cids) => {
+VI.renderPartial = (sids, cids, mids = []) => {
   if (!S.doc) return;
   const layer = $('sceneLayer'), pg = VI.page();
+  for (const id of mids) {   // só mudou de sítio: basta atualizar a transformação
+    const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
+    if (!s || !el) return VI.renderAll();
+    el.setAttribute('transform', VI.shapeTransform(s));
+  }
   for (const id of sids) {
     const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
     if (!s || !el) return VI.renderAll();
@@ -134,14 +149,12 @@ VI.renderPartial = (sids, cids) => {
     el.replaceWith(toEl(VI.connSVG(c, { bg: pg.bg })));
   }
   VI.renderOverlay();
+  if (S.opts.rulers) VI.drawRulers();
   VI.emit('render', true);
 };
 VI.renderAll = () => {
   if (!S.doc) return;
-  const pg = VI.page(), ps = VI.pageSize(pg);
-  const key = [ps.w, ps.h, pg.bg, S.opts.grid].join('|');
-  if (key !== pageKey || !$('pageLayer').firstChild) $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
-  pageKey = key;
+  const pg = VI.page();
   $('sceneLayer').innerHTML = VI.sceneSVG(pg);
   VI.renderOverlay();
   VI.applyView();
@@ -202,7 +215,8 @@ VI.renderOverlay = () => {
   } else if (hv && !D && S.tool === 'pointer' && S.opts.autoconnect && !S.editing && !hv.rot && !hv.locked && hv.type !== 'image' && !VI.def(hv).container && !(sel.length > 1)) {
     const g = 16 * k, a = 6 * k, cx = hv.x + hv.w / 2, cy = hv.y + hv.h / 2;
     const arr = [[cx, hv.y - g, 0, -1], [hv.x + hv.w + g, cy, 1, 0], [cx, hv.y + hv.h + g + (VI.def(hv).kind === 'icon' && VI.hasText(hv) ? 22 : 0), 0, 1], [hv.x - g, cy, -1, 0]];
-    arr.forEach(([x, y, dx, dy], i) => out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));
+    const isSel = sel.length === 1 && sel[0] === hv;   // na forma selecionada a seta de cima daria por cima da pega de rotação
+    arr.forEach(([x, y, dx, dy], i) => (isSel && i === 0) || out.push(`<path data-h="ac:${i}" class="ac" d="M${x + dx * a} ${y + dy * a}L${x - dy * a - dx * a * .3} ${y + dx * a - dy * a * .3}L${x + dy * a - dx * a * .3} ${y - dx * a - dy * a * .3}Z"/>`));
   }
   if (D?.target) {
     const t = D.target.shape;
@@ -216,19 +230,83 @@ VI.renderOverlay = () => {
 };
 
 /* ---------- Vista ---------- */
+/* A página (fundo, sombra e grelha) é desenhada num <canvas> por baixo do SVG: muito mais leve do que filtros/padrões SVG */
+const fitCanvas = cv => {
+  const dpr = window.devicePixelRatio || 1;
+  const W = cv._w ?? (cv._w = cv.clientWidth), H = cv._h ?? (cv._h = cv.clientHeight);
+  const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+  return { W, H, dpr };
+};
+/* Página: retângulo + sombra simples + grelha em linhas (sem filtros nem padrões SVG, que são muito pesados) */
+let pageKey = '';
+const syncPage = () => {
+  if (!S.doc) return;
+  const pg = VI.page(), ps = VI.pageSize(pg), z = S.view.z, minor = 20 * z >= 7, major = 100 * z >= 7;
+  const key = [ps.w, ps.h, pg.bg, S.opts.grid, minor, major].join('|');
+  if (key === pageKey && $('pageLayer').firstChild) return; pageKey = key;
+  const W = ps.w, H = ps.h;
+  let h = '';
+  for (let i = 4; i >= 1; i--) h += `<rect x="${-i * 1.2}" y="${-i * 1.2 + 2.5}" width="${W + i * 2.4}" height="${H + i * 2.4}" rx="${i}" fill="#1b3326" fill-opacity=".04"/>`;
+  h += `<rect x="0" y="0" width="${W}" height="${H}" fill="${pg.bg || '#fff'}"/>`;
+  if (S.opts.grid) {
+    const lines = (step, skip) => { let d = ''; for (let x = step; x < W; x += step) if (!skip || x % skip) d += `M${x} 0V${H}`; for (let y = step; y < H; y += step) if (!skip || y % skip) d += `M0 ${y}H${W}`; return d; };
+    if (minor) h += `<path class="grid" stroke="#e6ebe8" d="${lines(20, 100)}"/>`;
+    if (major) h += `<path class="grid" stroke="#d2dad5" d="${lines(100, 0)}"/>`;
+  }
+  h += `<rect class="pborder" x="0" y="0" width="${W}" height="${H}"/>`;
+  $('pageLayer').innerHTML = h;
+};
+/* Vista "confirmada" = a que está aplicada dentro do SVG. Durante um gesto (roda do rato, arrastar a vista) o SVG
+   inteiro é só deslocado/escalado por CSS — trabalho da placa gráfica, sem redesenhar — e confirma-se quando o gesto pára. */
+let cv = { x: 0, y: 0, z: 1 }, fast = false, commitT = 0;
 VI.applyView = () => {
   const v = S.view;
-  $('viewport').setAttribute('transform', `translate(${VI.r2(v.x)} ${VI.r2(v.y)}) scale(${v.z})`);
+  v.x = Math.round(v.x); v.y = Math.round(v.y);
+  clearTimeout(commitT);
+  if (fast) { const c = $('canvas'); c.style.transform = ''; c.style.willChange = ''; fast = false; }
+  $('viewport').setAttribute('transform', `translate(${v.x} ${v.y}) scale(${v.z})`);
+  cv = { x: v.x, y: v.y, z: v.z };
+  syncPage();
   VI.drawRulers();
   VI.emit('view');
 };
-VI.screenToWorld = (cx, cy) => { const b = $('canvas').getBoundingClientRect(); return { x: (cx - b.left - S.view.x) / S.view.z, y: (cy - b.top - S.view.y) / S.view.z }; };
+const fastView = () => {
+  const v = S.view, k = v.z / cv.z;
+  if (k < .6 || k > 2.5) { VI.renderOverlay(); return VI.applyView(); }   // demasiado longe da vista confirmada: redesenhar já
+  const c = $('canvas');
+  if (!fast) { c.style.willChange = 'transform'; fast = true; }
+  c.style.transform = `translate(${VI.r2(v.x - k * cv.x)}px,${VI.r2(v.y - k * cv.y)}px) scale(${k})`;
+  VI.drawRulers();
+  VI.emit('view');
+  clearTimeout(commitT); commitT = setTimeout(VI.flushView, 140);
+};
+/* confirma já a vista (antes de cliques, no fim de um arrasto, etc.) */
+VI.flushView = () => { if (!fast) return; VI.renderOverlay(); VI.applyView(); VI.positionEditor?.(); };
+/* junta vários pedidos de vista num só por fotograma; gesture = usar o modo rápido por CSS */
+let vraf = 0, vOvl = false, vFast = true;
+VI.requestView = (overlay = false, gesture = false) => {
+  vOvl ||= overlay; vFast &&= gesture;
+  if (!vraf) vraf = requestAnimationFrame(() => {
+    vraf = 0; const g = vFast; vFast = true;
+    if (g) { vOvl = false; fastView(); } else { if (vOvl) VI.renderOverlay(); vOvl = false; VI.applyView(); }
+    VI.positionEditor?.();
+  });
+};
+/* posição da área de trabalho no ecrã em cache (evita recalcular o layout a cada movimento do rato) */
+let cRect = null;
+VI.canvasRect = () => cRect || (cRect = $('work').getBoundingClientRect());
+VI.invalidateRect = () => { cRect = null; for (const id of ['rulerTop', 'rulerLeft']) { const c = $(id); if (c) c._w = c._h = null; } };
+window.addEventListener('resize', VI.invalidateRect);
+window.addEventListener('scroll', VI.invalidateRect, true);
+window.addEventListener('pointerdown', () => { VI.invalidateRect(); VI.flushView(); }, true);
+VI.screenToWorld = (cx, cy) => { const b = VI.canvasRect(); return { x: (cx - b.left - S.view.x) / S.view.z, y: (cy - b.top - S.view.y) / S.view.z }; };
 VI.worldToScreen = (x, y) => ({ x: x * S.view.z + S.view.x, y: y * S.view.z + S.view.y });
-VI.zoomAt = (nz, px, py) => {
+VI.zoomAt = (nz, px, py, gesture = false) => {
   const w = $('work'); px ??= w.clientWidth / 2; py ??= w.clientHeight / 2;
   const old = S.view.z; nz = VI.clamp(nz, .05, 16);
   S.view.x = px - (px - S.view.x) * nz / old; S.view.y = py - (py - S.view.y) * nz / old; S.view.z = nz;
-  VI.renderOverlay(); VI.applyView(); VI.positionEditor?.();
+  VI.requestView(true, gesture);
 };
 VI.zoomToBox = (b, pad = 40) => {
   const w = $('work'); if (!w.clientWidth) return;
@@ -249,8 +327,7 @@ VI.drawRulers = () => {
   const minor = major / (String(major)[0] === '5' ? 5 : 10);
   const sel = VI.selShapes(), sb = sel.length ? VI.unionBox(sel) : null;
   const draw = (cv, horiz) => {
-    const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
-    if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    const { W, H } = fitCanvas(cv); if (!W || !H) return;
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     g.fillStyle = '#f7f9f8'; g.fillRect(0, 0, W, H);
     const off = horiz ? S.view.x : S.view.y, len = horiz ? W : H, thick = horiz ? H : W;
@@ -272,7 +349,6 @@ VI.drawRulers = () => {
       }
     }
     g.stroke();
-    if (S.pointer) { const pp = off + (horiz ? S.pointer.x : S.pointer.y) * S.view.z; g.strokeStyle = '#d63c35'; g.beginPath(); horiz ? (g.moveTo(pp, 0), g.lineTo(pp, H)) : (g.moveTo(0, pp), g.lineTo(W, pp)); g.stroke(); }
     g.strokeStyle = '#c9d2cd'; g.beginPath(); horiz ? (g.moveTo(0, H - .5), g.lineTo(W, H - .5)) : (g.moveTo(W - .5, 0), g.lineTo(W - .5, H)); g.stroke();
   };
   draw(top, true); draw(left, false);
@@ -287,7 +363,7 @@ VI.renderMini = () => {
   const m = $('minimap'); if (m.hidden) return;
   const b = VI.miniBox(), ps = VI.pageSize(), sv = $('miniSvg');
   sv.setAttribute('viewBox', `${b.x} ${b.y} ${b.w} ${b.h}`);
-  sv.innerHTML = `<rect width="${ps.w}" height="${ps.h}" fill="${VI.page().bg}" stroke="#b9c4be" stroke-width="${b.w / 200}"/>${VI.sceneSVG(VI.page(), { exp: true, idp: 'm_' })}`;
+  sv.innerHTML = `<rect width="${ps.w}" height="${ps.h}" fill="${VI.page().bg}" stroke="#b9c4be" stroke-width="${b.w / 200}"/>${VI.sceneSVG(VI.page(), { exp: true, idp: 'm_', mini: true })}`;
   VI.positionMiniView();
 };
 VI.positionMiniView = () => {

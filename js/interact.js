@@ -170,7 +170,7 @@ let lastHover = null, rulerRaf = 0;
 window.addEventListener('pointermove', e => {
   const inCanvas = e.target === svg || svg.contains(e.target);
   const p = VI.screenToWorld(e.clientX, e.clientY);
-  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers && !rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.drawRulers(); }); }
+  if (inCanvas || S.drag) { S.pointer = p; if (!rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.emit('pointer', S.pointer); }); }
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
@@ -187,7 +187,7 @@ window.addEventListener('pointermove', e => {
   if (!D.moved) { if (Math.hypot(e.clientX - D.sx, e.clientY - D.sy) < TH) return; D.moved = true; if (D.commitOnMove) { if (D.kind === 'newconn') { /* compromisso no fim */ } else VI.commit(); } }
   const alt = e.altKey;
   switch (D.kind) {
-    case 'pan': S.view.x = D.vx + e.clientX - D.sx; S.view.y = D.vy + e.clientY - D.sy; VI.applyView(); VI.positionEditor(); return;
+    case 'pan': S.view.x = D.vx + e.clientX - D.sx; S.view.y = D.vy + e.clientY - D.sy; VI.requestView(false, true); return;
     case 'move': {
       const r = snapMove(D, p.x - D.p0.x, p.y - D.p0.y, alt);
       D.items.forEach(o => { o.s.x = VI.r2(o.x + r.dx); o.s.y = VI.r2(o.y + r.dy); });
@@ -207,12 +207,12 @@ window.addEventListener('pointermove', e => {
       S.sel = new Set(D.prior);
       VI.shapes().forEach(s => { if (inside(VI.bbox(s))) VI.groupOf(s).forEach(g => S.sel.add(g.id)); });
       VI.conns().forEach(c => { const g = VI.connGeom(c); if (inside({ x: Math.min(g.A.x, g.B.x), y: Math.min(g.A.y, g.B.y), w: Math.abs(g.A.x - g.B.x), h: Math.abs(g.A.y - g.B.y) })) S.sel.add(c.id); });
-      VI.renderOverlay(); VI.emit('selection'); return;
+      VI.requestOverlay(); VI.emit('selection'); return;
     }
     case 'newconn': {
       const t = findTarget(p, D.exclude); D.target = t; S.hover = t ? t.shape : null;
       D.conn.b = endFromTarget(t, p);
-      VI.renderOverlay(); return;
+      VI.requestOverlay(); return;
     }
     case 'endpoint': {
       const other = D.c[D.end === 'a' ? 'b' : 'a'];
@@ -236,7 +236,7 @@ function partOf(D) {
   VI.conns().forEach(c => { if ((c.a.s && ids.has(c.a.s)) || (c.b.s && ids.has(c.b.s))) cids.push(c.id); });
   (D.conns || []).forEach(o => cids.push(o.c.id));
   (D.mids || []).forEach(o => cids.push(o.c.id));
-  return (D._part = { s: sids, c: [...new Set(cids)] });
+  return (D._part = D.kind === 'move' || D.kind === 'rotate' ? { m: sids, c: [...new Set(cids)] } : { s: sids, c: [...new Set(cids)] });
 }
 
 function doResize(D, p, shift, alt) {
@@ -275,6 +275,7 @@ function doResize(D, p, shift, alt) {
 window.addEventListener('pointerup', e => {
   const D = S.drag; if (!D) return;
   S.drag = null; svg.classList.remove('panning');
+  if (D.kind === 'pan') VI.flushView();
   if (D.kind === 'newconn') {
     const c = D.conn, list = VI.page().conns;
     if (D.moved) {
@@ -296,8 +297,8 @@ window.addEventListener('pointerup', e => {
     if (s && S.sel.size > 1) { S.sel = new Set(VI.groupOf(s).map(x => x.id)); }
     else if (s && S.sel.size === 1 && !s.locked && s.type !== 'image' && S.tool === 'pointer') { lastDown = null; VI.beginEdit(s.id); return; }
   }
-  if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed();
-  VI.requestRender(); VI.emit('selection');
+  if (D.moved && D.kind !== 'pan' && D.kind !== 'marquee') VI.changed(false, partOf(D));
+  VI.requestOverlay(); VI.emit('selection');
 });
 
 /* ---------- ligação automática ---------- */
@@ -347,12 +348,13 @@ svg.addEventListener('dblclick', e => {
 });
 
 /* ---------- roda ---------- */
-svg.addEventListener('wheel', e => {
+work.addEventListener('wheel', e => {
+  if (e.target.closest?.('#minimap')) return;
   e.preventDefault();
-  if (e.ctrlKey || e.metaKey) { const b = svg.getBoundingClientRect(); VI.zoomAt(S.view.z * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0022)), e.clientX - b.left, e.clientY - b.top); return; }
+  if (e.ctrlKey || e.metaKey) { const b = VI.canvasRect(); VI.zoomAt(S.view.z * Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0022)), e.clientX - b.left, e.clientY - b.top, true); return; }
   const k = e.deltaMode ? 30 : 1;
   S.view.x -= (e.shiftKey ? e.deltaY : e.deltaX) * k; S.view.y -= (e.shiftKey ? 0 : e.deltaY) * k;
-  VI.applyView(); VI.positionEditor(); VI.renderOverlay();
+  VI.requestView(false, true);
 }, { passive: false });
 
 /* ---------- menu de contexto ---------- */
@@ -397,7 +399,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const st = e.shiftKey ? 1 : VI.UPM, dx = e.key === 'ArrowLeft' ? -st : e.key === 'ArrowRight' ? st : 0, dy = e.key === 'ArrowUp' ? -st : e.key === 'ArrowDown' ? st : 0;
     const ss = VI.selShapes().filter(s => !s.locked); if (!ss.length) return;
-    VI.commit(); ss.forEach(s => { s.x += dx; s.y += dy; }); VI.changed(); return;
+    VI.commit(); ss.forEach(s => { s.x += dx; s.y += dy; }); VI.changed(false, VI.partFor(ss.map(s => s.id), true)); return;
   }
   // começar a escrever numa forma selecionada
   if (e.key.length === 1 && !e.altKey) {
@@ -435,5 +437,5 @@ work.addEventListener('drop', e => {
 
 VI.viewCenter = () => VI.screenToWorld(work.getBoundingClientRect().left + work.clientWidth / 2, work.getBoundingClientRect().top + work.clientHeight / 2);
 VI.setTool = t => { S.tool = t; svg.dataset.tool = t; VI.emit('tool', t); VI.renderOverlay(); };
-new ResizeObserver(() => { VI.applyView(); VI.positionMiniView?.(); }).observe(work);
+new ResizeObserver(() => { VI.invalidateRect(); VI.applyView(); VI.positionMiniView?.(); }).observe(work);
 })();

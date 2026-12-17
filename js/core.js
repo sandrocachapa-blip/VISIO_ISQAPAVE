@@ -107,13 +107,13 @@ VI.undo = () => { if (!S.history.length) return; VI.finishEdit?.(true); S.future
 VI.redo = () => { if (!S.future.length) return; S.history.push(snap()); restore(S.future.pop()); VI.changed(true); VI.toast('Refeito'); };
 
 /* Notifica alteração: re-render e gravação automática */
-VI.changed = (structural = false) => {
+VI.changed = (structural = false, part = null) => {
   S.dirty = true;
   S.doc.updated = new Date().toISOString();
-  VI.requestRender();
+  VI.requestRender(structural ? null : part);
   VI.emit('change', structural);
 };
-VI.selectionChanged = () => { VI.requestRender(); VI.emit('selection'); };
+VI.selectionChanged = () => { VI.requestOverlay(); VI.emit('selection'); };
 
 VI.setSelection = ids => { S.sel = new Set(ids); VI.selectionChanged(); };
 VI.clearSelection = () => { if (S.sel.size) { S.sel.clear(); VI.selectionChanged(); } };
