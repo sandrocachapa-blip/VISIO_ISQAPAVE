@@ -35,7 +35,7 @@ function snapMove(D, dx, dy, alt) {
   const b = D.box, guides = [];
   let nx = b.x + dx, ny = b.y + dy, sx = false, sy = false;
   if (S.opts.guides && !alt) {
-    const thr = 6 / S.view.z;
+    const thr = 8 / S.view.z;
     let best = null;
     for (const t of D.targets) {
       const tx = t.page ? [t.x + t.w / 2] : [t.x, t.x + t.w / 2, t.x + t.w];
@@ -54,8 +54,9 @@ function snapMove(D, dx, dy, alt) {
     if (best) { ny += best.d; sy = true; const x1 = Math.min(nx, best.t.x), x2 = Math.max(nx + b.w, best.t.x + best.t.w); guides.push([x1 - 10, best.v, x2 + 10, best.v]); }
   }
   if (S.opts.snap && !alt) {
-    if (!sx) nx = Math.round(nx / GRID_SNAP) * GRID_SNAP;
-    if (!sy) ny = Math.round(ny / GRID_SNAP) * GRID_SNAP;
+    // passos da grelha contados a partir da posição inicial: caixas fora da grelha (ex.: importadas de PDF) não saltam
+    if (!sx) nx = b.x + Math.round((nx - b.x) / GRID_SNAP) * GRID_SNAP;
+    if (!sy) ny = b.y + Math.round((ny - b.y) / GRID_SNAP) * GRID_SNAP;
   }
   D.guides = guides;
   return { dx: nx - b.x, dy: ny - b.y };
@@ -165,11 +166,11 @@ svg.addEventListener('pointerdown', e => {
 });
 
 /* ---------- pointermove ---------- */
-let lastHover = null;
+let lastHover = null, rulerRaf = 0;
 window.addEventListener('pointermove', e => {
   const inCanvas = e.target === svg || svg.contains(e.target);
   const p = VI.screenToWorld(e.clientX, e.clientY);
-  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers) VI.drawRulers(); }
+  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers && !rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.drawRulers(); }); }
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
@@ -220,8 +221,23 @@ window.addEventListener('pointermove', e => {
     }
     case 'mid': D.c.mid = VI.r2(D.axis === 'y' ? p.y : p.x); break;
   }
-  VI.requestRender();
+  VI.requestRender(partOf(D));
 });
+
+/* formas e ligações afetadas por um arrasto (para redesenhar só essas) */
+function partOf(D) {
+  if (D._part) return D._part;
+  let sids = [], cids = [];
+  if (D.kind === 'move' || D.kind === 'resize') sids = D.items.map(o => o.s.id);
+  else if (D.kind === 'rotate') sids = [D.s.id];
+  else if (D.kind === 'mid' || D.kind === 'endpoint') return (D._part = { c: [D.c.id] });
+  else return null;
+  const ids = new Set(sids);
+  VI.conns().forEach(c => { if ((c.a.s && ids.has(c.a.s)) || (c.b.s && ids.has(c.b.s))) cids.push(c.id); });
+  (D.conns || []).forEach(o => cids.push(o.c.id));
+  (D.mids || []).forEach(o => cids.push(o.c.id));
+  return (D._part = { s: sids, c: [...new Set(cids)] });
+}
 
 function doResize(D, p, shift, alt) {
   const hx = D.h.includes('e') ? 1 : D.h.includes('w') ? -1 : 0, hy = D.h.includes('s') ? 1 : D.h.includes('n') ? -1 : 0;

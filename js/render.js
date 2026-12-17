@@ -2,8 +2,16 @@
 'use strict';
 (() => {
 const S = VI.state;
-let raf = 0;
-VI.requestRender = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; VI.renderAll(); }); };
+let raf = 0, full = false;
+const pS = new Set(), pC = new Set();
+/* part = { s: [ids de formas], c: [ids de ligações] } → só redesenha essas (arrastos); sem part → tudo */
+VI.requestRender = part => {
+  if (part) { part.s?.forEach(i => pS.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
+  if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0; const f = full, s = [...pS], c = [...pC]; full = false; pS.clear(); pC.clear();
+    if (f) VI.renderAll(); else VI.renderPartial(s, c);
+  });
+};
 
 const DASH = (dash, sw) => {
   const k = Math.max(1, sw || 1);
@@ -109,10 +117,31 @@ VI.sceneSVG = (pg, o = {}) => VI.withPage(o.doc || S.doc, pg, () => {
   return conts.map(s => VI.shapeSVG(s, o)).join('') + rest.map(s => VI.shapeSVG(s, o)).join('') + pg.conns.map(c => VI.connSVG(c, { ...o, bg: pg.bg })).join('');
 });
 
+let pageKey = '';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const toEl = html => { const g = document.createElementNS(SVGNS, 'g'); g.innerHTML = html; return g.firstElementChild; };
+VI.renderPartial = (sids, cids) => {
+  if (!S.doc) return;
+  const layer = $('sceneLayer'), pg = VI.page();
+  for (const id of sids) {
+    const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
+    if (!s || !el) return VI.renderAll();
+    el.replaceWith(toEl(VI.shapeSVG(s)));
+  }
+  for (const id of cids) {
+    const c = pg.conns.find(x => x.id === id), el = layer.querySelector(`[data-c="${id}"]`);
+    if (!c || !el) return VI.renderAll();
+    el.replaceWith(toEl(VI.connSVG(c, { bg: pg.bg })));
+  }
+  VI.renderOverlay();
+  VI.emit('render', true);
+};
 VI.renderAll = () => {
   if (!S.doc) return;
   const pg = VI.page(), ps = VI.pageSize(pg);
-  $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
+  const key = [ps.w, ps.h, pg.bg, S.opts.grid].join('|');
+  if (key !== pageKey || !$('pageLayer').firstChild) $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
+  pageKey = key;
   $('sceneLayer').innerHTML = VI.sceneSVG(pg);
   VI.renderOverlay();
   VI.applyView();
@@ -251,7 +280,7 @@ VI.drawRulers = () => {
 
 /* ---------- Panorâmica ---------- */
 let miniT = 0;
-VI.on('render', () => { if (S.opts.mini) { clearTimeout(miniT); miniT = setTimeout(VI.renderMini, 150); } });
+VI.on('render', () => { if (S.opts.mini && !S.drag) { clearTimeout(miniT); miniT = setTimeout(VI.renderMini, 150); } });
 VI.on('view', () => { if (S.opts.mini) VI.positionMiniView(); });
 VI.miniBox = () => { const ps = VI.pageSize(), b = VI.unionBox(VI.shapes()) || { x: 0, y: 0, w: ps.w, h: ps.h }; const x = Math.min(0, b.x) - 20, y = Math.min(0, b.y) - 20; return { x, y, w: Math.max(ps.w, b.x + b.w) - x + 20, h: Math.max(ps.h, b.y + b.h) - y + 20 }; };
 VI.renderMini = () => {

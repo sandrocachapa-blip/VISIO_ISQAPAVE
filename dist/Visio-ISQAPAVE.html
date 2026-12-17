@@ -1577,8 +1577,16 @@ VI.nearestPort = (s, x, y, maxD) => {
 'use strict';
 (() => {
 const S = VI.state;
-let raf = 0;
-VI.requestRender = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; VI.renderAll(); }); };
+let raf = 0, full = false;
+const pS = new Set(), pC = new Set();
+/* part = { s: [ids de formas], c: [ids de ligações] } → só redesenha essas (arrastos); sem part → tudo */
+VI.requestRender = part => {
+  if (part) { part.s?.forEach(i => pS.add(i)); part.c?.forEach(i => pC.add(i)); } else full = true;
+  if (!raf) raf = requestAnimationFrame(() => {
+    raf = 0; const f = full, s = [...pS], c = [...pC]; full = false; pS.clear(); pC.clear();
+    if (f) VI.renderAll(); else VI.renderPartial(s, c);
+  });
+};
 
 const DASH = (dash, sw) => {
   const k = Math.max(1, sw || 1);
@@ -1684,10 +1692,31 @@ VI.sceneSVG = (pg, o = {}) => VI.withPage(o.doc || S.doc, pg, () => {
   return conts.map(s => VI.shapeSVG(s, o)).join('') + rest.map(s => VI.shapeSVG(s, o)).join('') + pg.conns.map(c => VI.connSVG(c, { ...o, bg: pg.bg })).join('');
 });
 
+let pageKey = '';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const toEl = html => { const g = document.createElementNS(SVGNS, 'g'); g.innerHTML = html; return g.firstElementChild; };
+VI.renderPartial = (sids, cids) => {
+  if (!S.doc) return;
+  const layer = $('sceneLayer'), pg = VI.page();
+  for (const id of sids) {
+    const s = VI.byId(id), el = layer.querySelector(`[data-s="${id}"]`);
+    if (!s || !el) return VI.renderAll();
+    el.replaceWith(toEl(VI.shapeSVG(s)));
+  }
+  for (const id of cids) {
+    const c = pg.conns.find(x => x.id === id), el = layer.querySelector(`[data-c="${id}"]`);
+    if (!c || !el) return VI.renderAll();
+    el.replaceWith(toEl(VI.connSVG(c, { bg: pg.bg })));
+  }
+  VI.renderOverlay();
+  VI.emit('render', true);
+};
 VI.renderAll = () => {
   if (!S.doc) return;
   const pg = VI.page(), ps = VI.pageSize(pg);
-  $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
+  const key = [ps.w, ps.h, pg.bg, S.opts.grid].join('|');
+  if (key !== pageKey || !$('pageLayer').firstChild) $('pageLayer').innerHTML = `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="${pg.bg || '#fff'}" filter="url(#pageShadow)"/>${S.opts.grid ? `<rect x="0" y="0" width="${ps.w}" height="${ps.h}" fill="url(#gridMajor)"/>` : ''}`;
+  pageKey = key;
   $('sceneLayer').innerHTML = VI.sceneSVG(pg);
   VI.renderOverlay();
   VI.applyView();
@@ -1826,7 +1855,7 @@ VI.drawRulers = () => {
 
 /* ---------- Panorâmica ---------- */
 let miniT = 0;
-VI.on('render', () => { if (S.opts.mini) { clearTimeout(miniT); miniT = setTimeout(VI.renderMini, 150); } });
+VI.on('render', () => { if (S.opts.mini && !S.drag) { clearTimeout(miniT); miniT = setTimeout(VI.renderMini, 150); } });
 VI.on('view', () => { if (S.opts.mini) VI.positionMiniView(); });
 VI.miniBox = () => { const ps = VI.pageSize(), b = VI.unionBox(VI.shapes()) || { x: 0, y: 0, w: ps.w, h: ps.h }; const x = Math.min(0, b.x) - 20, y = Math.min(0, b.y) - 20; return { x, y, w: Math.max(ps.w, b.x + b.w) - x + 20, h: Math.max(ps.h, b.y + b.h) - y + 20 }; };
 VI.renderMini = () => {
@@ -2043,7 +2072,7 @@ function snapMove(D, dx, dy, alt) {
   const b = D.box, guides = [];
   let nx = b.x + dx, ny = b.y + dy, sx = false, sy = false;
   if (S.opts.guides && !alt) {
-    const thr = 6 / S.view.z;
+    const thr = 8 / S.view.z;
     let best = null;
     for (const t of D.targets) {
       const tx = t.page ? [t.x + t.w / 2] : [t.x, t.x + t.w / 2, t.x + t.w];
@@ -2062,8 +2091,9 @@ function snapMove(D, dx, dy, alt) {
     if (best) { ny += best.d; sy = true; const x1 = Math.min(nx, best.t.x), x2 = Math.max(nx + b.w, best.t.x + best.t.w); guides.push([x1 - 10, best.v, x2 + 10, best.v]); }
   }
   if (S.opts.snap && !alt) {
-    if (!sx) nx = Math.round(nx / GRID_SNAP) * GRID_SNAP;
-    if (!sy) ny = Math.round(ny / GRID_SNAP) * GRID_SNAP;
+    // passos da grelha contados a partir da posição inicial: caixas fora da grelha (ex.: importadas de PDF) não saltam
+    if (!sx) nx = b.x + Math.round((nx - b.x) / GRID_SNAP) * GRID_SNAP;
+    if (!sy) ny = b.y + Math.round((ny - b.y) / GRID_SNAP) * GRID_SNAP;
   }
   D.guides = guides;
   return { dx: nx - b.x, dy: ny - b.y };
@@ -2173,11 +2203,11 @@ svg.addEventListener('pointerdown', e => {
 });
 
 /* ---------- pointermove ---------- */
-let lastHover = null;
+let lastHover = null, rulerRaf = 0;
 window.addEventListener('pointermove', e => {
   const inCanvas = e.target === svg || svg.contains(e.target);
   const p = VI.screenToWorld(e.clientX, e.clientY);
-  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers) VI.drawRulers(); }
+  if (inCanvas || S.drag) { S.pointer = p; VI.emit('pointer', p); if (S.opts.rulers && !rulerRaf) rulerRaf = requestAnimationFrame(() => { rulerRaf = 0; VI.drawRulers(); }); }
   const D = S.drag;
   if (!D) {
     if (!inCanvas) { if (S.hover) { S.hover = null; VI.renderOverlay(); } return; }
@@ -2228,8 +2258,23 @@ window.addEventListener('pointermove', e => {
     }
     case 'mid': D.c.mid = VI.r2(D.axis === 'y' ? p.y : p.x); break;
   }
-  VI.requestRender();
+  VI.requestRender(partOf(D));
 });
+
+/* formas e ligações afetadas por um arrasto (para redesenhar só essas) */
+function partOf(D) {
+  if (D._part) return D._part;
+  let sids = [], cids = [];
+  if (D.kind === 'move' || D.kind === 'resize') sids = D.items.map(o => o.s.id);
+  else if (D.kind === 'rotate') sids = [D.s.id];
+  else if (D.kind === 'mid' || D.kind === 'endpoint') return (D._part = { c: [D.c.id] });
+  else return null;
+  const ids = new Set(sids);
+  VI.conns().forEach(c => { if ((c.a.s && ids.has(c.a.s)) || (c.b.s && ids.has(c.b.s))) cids.push(c.id); });
+  (D.conns || []).forEach(o => cids.push(o.c.id));
+  (D.mids || []).forEach(o => cids.push(o.c.id));
+  return (D._part = { s: sids, c: [...new Set(cids)] });
+}
 
 function doResize(D, p, shift, alt) {
   const hx = D.h.includes('e') ? 1 : D.h.includes('w') ? -1 : 0, hy = D.h.includes('s') ? 1 : D.h.includes('n') ? -1 : 0;
