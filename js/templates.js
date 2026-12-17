@@ -29,6 +29,16 @@ VI.TEMPLATES = [
     },
   },
   {
+    id: 'org-isqapave-2026-all', name: 'Organigramas ISQAPAVE 2026', desc: 'Nominal 16-05-2026 + Geral Funcional 31-12-2026 (2 páginas)', make: () => {
+      const a = VI.copy(VI.ORG_ISQAPAVE_2026), b = VI.copy(VI.ORG_ISQAPAVE_FUNC_2026);
+      a.pages.push(...b.pages); Object.assign(a.assets, b.assets);
+      a.title = 'Organigramas ISQAPAVE 2026';
+      const d = VI.validateDoc(a);
+      d.id = VI.uid('d'); d.created = d.updated = new Date().toISOString();
+      return d;
+    },
+  },
+  {
     id: 'org-isqapave-func-2026', name: 'Organigrama Geral Funcional (2026)', desc: 'Angolanização · Indicadores RH 31-12-2026', make: () => {
       const d = VI.validateDoc(VI.copy(VI.ORG_ISQAPAVE_FUNC_2026));
       d.id = VI.uid('d'); d.created = d.updated = new Date().toISOString();
