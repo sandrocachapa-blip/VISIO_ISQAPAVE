@@ -12,6 +12,7 @@ Editor de diagramas ao estilo do Microsoft Visio para a ISQAPAVE: organigramas, 
 - **Ligação automática**: setas azuis à volta da forma criam e ligam a forma seguinte.
 - **Texto rico** diretamente na forma: negrito, itálico, sublinhado, cor e tamanho por trecho.
 - Guias dinâmicas, ajuste à grelha, réguas em mm, rotação, inversão, grupos, bloqueio, ordem, alinhar, distribuir e igualar tamanhos.
+- **Organigramas ISQAPAVE**: Nominal Geral 16-05-2026 (predefinido), Geral Funcional 24-10-2023 (angolanização, com gradientes amarelo/verde e percentagens) e Rev. 27 de 2024 — todos editáveis.
 - **Esquema automático**: organigrama horizontal, compacto (subordinados em coluna) e fluxo da esquerda para a direita.
 - Várias **páginas** (separadores em baixo), tamanhos A5 a A1, Carta, Ofício e personalizado.
 - **Temas**, pincel de formatação, dados da forma (campos personalizados), procurar e substituir, panorâmica.
@@ -36,7 +37,8 @@ js/sim.js             simulação elétrica e lógica
 js/legacy.js          conversão do Organigrama Studio
 js/vsdx.js            importação Visio
 js/io.js              gravação, abrir, exportar, CSV
-js/templates.js       modelos (inclui o organigrama ISQAPAVE)
+js/template-isqapave-2026.js / -2023.js  organigramas ISQAPAVE reconstruídos dos PDFs
+js/templates.js       modelos (organigramas ISQAPAVE 2026, 2023 Funcional e 2024)
 js/ui.js, js/main.js  painéis, diálogos, arranque
 sw.js                 funcionamento offline
 ```

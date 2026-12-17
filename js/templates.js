@@ -29,6 +29,13 @@ VI.TEMPLATES = [
     },
   },
   {
+    id: 'org-isqapave-2023', name: 'Organigrama Geral Funcional (2023)', desc: 'Angolanização das posições · 24-10-2023', make: () => {
+      const d = VI.validateDoc(VI.copy(VI.ORG_ISQAPAVE_2023));
+      d.id = VI.uid('d'); d.created = d.updated = new Date().toISOString();
+      return d;
+    },
+  },
+  {
     id: 'org-isqapave-2024', name: 'Organigrama ISQAPAVE (2024)', desc: 'Versão anterior · Rev. 27 · 13-11-2024', make: () => {
       const d = VI.convertLegacy(VI.LEGACY_ISQAPAVE);
       d.title = 'Organigrama ISQAPAVE — Rev. 27 (2024)';

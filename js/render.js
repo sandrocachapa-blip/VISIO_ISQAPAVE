@@ -17,7 +17,10 @@ VI.shapeSVG = (s, o = {}) => {
   let defs = '', fill = s.fill || 'none';
   if (s.grad && s.grad !== 'none' && fill !== 'none') {
     const id = pre + 'g_' + s.id, f2 = s.fill2 || VI.theme().fill2;
-    defs = s.grad === 'radial'
+    const gs = Array.isArray(s.gs) ? s.gs : [0, 1];
+    defs = s.grad === 'h'
+      ? `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="${VI.clamp(gs[0], 0, 1)}" stop-color="${fill}"/><stop offset="${VI.clamp(gs[1], 0, 1)}" stop-color="${f2}"/></linearGradient>`
+      : s.grad === 'radial'
       ? `<radialGradient id="${id}" cx="50%" cy="50%" r="70%"><stop offset="0" stop-color="${fill}"/><stop offset=".55" stop-color="${VI.mixHex(fill, f2, .7)}"/><stop offset="1" stop-color="${f2}"/></radialGradient>`
       : `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}"/><stop offset="1" stop-color="${f2}"/></linearGradient>`;
     fill = `url(#${id})`;
@@ -30,6 +33,12 @@ VI.shapeSVG = (s, o = {}) => {
     so: `fill="none" stroke="${stroke}" stroke-width="${s.sw || 0}" ${dash} stroke-linejoin="round" stroke-linecap="round"`,
   };
   let geom = d.draw(s.w, s.h, A);
+  if (s.dash === 'double' && stroke !== 'none' && s.sw > 0 && geom) {
+    const w = s.sw, inner = fill !== 'none' && !fill.startsWith('url(') ? fill : '#ffffff';
+    const A1 = { ...A, st: `fill="${fill}" stroke="${stroke}" stroke-width="${VI.r2(w * 3)}" stroke-linejoin="round"`, so: `fill="none" stroke="${stroke}" stroke-width="${VI.r2(w * 3)}" stroke-linejoin="round"` };
+    const A2 = { ...A, fill: 'none', stroke: inner, st: `fill="none" stroke="${inner}" stroke-width="${VI.r2(w)}" stroke-linejoin="round"`, so: `fill="none" stroke="${inner}" stroke-width="${VI.r2(w)}" stroke-linejoin="round"` };
+    geom = d.draw(s.w, s.h, A1) + d.draw(s.w, s.h, A2);
+  }
   if (s.flipH || s.flipV) geom = `<g transform="translate(${s.flipH ? s.w : 0} ${s.flipV ? s.h : 0}) scale(${s.flipH ? -1 : 1} ${s.flipV ? -1 : 1})">${geom}</g>`;
   if (s.shadow && geom) geom = `<g filter="url(#${o.exp ? pre : ''}shShadow)">${geom}</g>`;
   const hidden = S.editing && S.editing.id === s.id && !o.exp;

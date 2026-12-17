@@ -194,12 +194,13 @@ const renderFormat = () => {
     if (ss.length === 1) html += `<div class="fp-shape">${VI.shapeThumb(s.type, 40, 30)}<div><b>${esc(d.name)}</b><small>${esc(d.cat)}</small></div></div>`;
     if (s.type !== 'image') html += sec('Forma', row('Alterar forma', sel('type', s.type, types.map(x => [x.type, x.cat + ' · ' + x.name]))) + (['roundrect', 'orgcard', 'orgexec', 'process'].includes(s.type) ? row('Cantos', num('radius', VI.toMm(s.radius ?? 10), .5, 0, 100, 'mm')) : ''), fpOpen.forma ?? false);
     if (s.type !== 'image') html += sec('Preenchimento',
-      row('Tipo', sel('grad', s.fill === 'none' ? 'nofill' : s.grad || 'none', [['nofill', 'Sem preenchimento'], ['none', 'Sólido'], ['linear', 'Gradiente linear'], ['radial', 'Gradiente radial']])) +
+      row('Tipo', sel('grad', s.fill === 'none' ? 'nofill' : s.grad || 'none', [['nofill', 'Sem preenchimento'], ['none', 'Sólido'], ['linear', 'Gradiente vertical'], ['h', 'Gradiente horizontal'], ['radial', 'Gradiente radial']])) +
       (s.fill !== 'none' ? row('Cor', color('fill', s.fill)) : '') + (s.fill !== 'none' && s.grad !== 'none' ? row('Cor 2', color('fill2', s.fill2)) : '') +
+      (s.fill !== 'none' && s.grad === 'h' ? `<div class="fp-grid">${row('Cor 1 até', num('gs0', Math.round((s.gs?.[0] ?? 0) * 100), 1, 0, 100, '%'))}${row('Cor 2 desde', num('gs1', Math.round((s.gs?.[1] ?? 1) * 100), 1, 0, 100, '%'))}</div>` : '') +
       (d.container || s.type === 'orgpos' ? row('Destaque', color('accent', s.accent || VI.theme().fill2)) : '') +
       row('Transparência', `<input type="range" data-k="opacity" min="0" max="100" value="${Math.round((1 - (s.opacity ?? 1)) * 100)}">`), fpOpen.fill ?? true);
     html += sec('Linha',
-      row('Cor', `${color('stroke', s.stroke)}<button class="mini-btn" data-set="stroke:none" title="Sem linha">∅</button>`) + row('Espessura', num('swpt', VI.toPt(s.sw || 0), .25, 0, 30, 'pt')) + row('Traço', sel('dash', s.dash || 'solid', DASHES)) + chk('shadow', s.shadow, 'Sombra'), fpOpen.line ?? true);
+      row('Cor', `${color('stroke', s.stroke)}<button class="mini-btn" data-set="stroke:none" title="Sem linha">∅</button>`) + row('Espessura', num('swpt', VI.toPt(s.sw || 0), .25, 0, 30, 'pt')) + row('Traço', sel('dash', s.dash || 'solid', [...DASHES, ['double', 'Dupla']])) + chk('shadow', s.shadow, 'Sombra'), fpOpen.line ?? true);
     if (s.type !== 'image') html += sec('Texto',
       row('Letra', sel('font', s.font, FONTS.map(f => [f, f]))) + row('Tamanho', num('fspt', VI.toPt(s.fs).toFixed(1), .5, 3, 200, 'pt')) + row('Cor', color('fc', s.fc)) +
       `<div class="fp-btns"><button data-cmd="bold" class="${ss.every(x => VI.allRuns(x, 'bold')) ? 'active' : ''}"><b>N</b></button><button data-cmd="italic" class="${ss.every(x => VI.allRuns(x, 'italic')) ? 'active' : ''}"><i>I</i></button><button data-cmd="underline" class="${ss.every(x => VI.allRuns(x, 'underline')) ? 'active' : ''}"><u>S</u></button><span class="sp"></span>` +
@@ -248,6 +249,7 @@ const applyField = el => {
     }
     case 'grad': if (v === 'nofill') return VI.setProp('fill', 'none'); VI.commit(); ss.forEach(s => { if (s.fill === 'none') s.fill = VI.theme().fill; s.grad = v; }); VI.changed(); return;
     case 'opacity': return VI.setProp('opacity', VI.r2(1 - v / 100));
+    case 'gs0': case 'gs1': { VI.commit(); ss.forEach(s => { const g = Array.isArray(s.gs) ? [...s.gs] : [0, 1]; g[k === 'gs0' ? 0 : 1] = VI.clamp(+v / 100, 0, 1); s.gs = g; }); VI.changed(); return; }
     case 'swpt': return VI.setProp('sw', VI.r2(VI.fromPt(+v)));
     case 'fspt': return VI.setProp('fs', VI.r2(VI.fromPt(+v)));
     case 'padmm': return VI.setProp('pad', +v * VI.UPM);

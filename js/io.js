@@ -61,8 +61,8 @@ VI.validateDoc = raw => {
       const o = VI.makeShape(s.type, 0, 0);
       Object.assign(o, {
         id: s.id, x: n(s.x, 0), y: n(s.y, 0), w: n(s.w, o.w, 1, 1e5), h: n(s.h, o.h, 1, 1e5), rot: n(s.rot, 0, -360, 360),
-        flipH: !!s.flipH, flipV: !!s.flipV, fill: col(s.fill, o.fill), fill2: col(s.fill2, o.fill2), grad: ['none', 'linear', 'radial'].includes(s.grad) ? s.grad : 'none',
-        stroke: col(s.stroke, o.stroke), sw: n(s.sw, o.sw, 0, 50), dash: ['solid', 'dash', 'dot', 'dashdot'].includes(s.dash) ? s.dash : 'solid', radius: n(s.radius, 10, 0, 500),
+        flipH: !!s.flipH, flipV: !!s.flipV, fill: col(s.fill, o.fill), fill2: col(s.fill2, o.fill2), grad: ['none', 'linear', 'radial', 'h'].includes(s.grad) ? s.grad : 'none', gs: Array.isArray(s.gs) && s.gs.length === 2 ? [n(s.gs[0], 0, 0, 1), n(s.gs[1], 1, 0, 1)] : undefined,
+        stroke: col(s.stroke, o.stroke), sw: n(s.sw, o.sw, 0, 50), dash: ['solid', 'dash', 'dot', 'dashdot', 'double'].includes(s.dash) ? s.dash : 'solid', radius: n(s.radius, 10, 0, 500),
         opacity: n(s.opacity, 1, 0, 1), shadow: !!s.shadow, font: String(s.font || 'Segoe UI').replace(/[^\w \-]/g, '').slice(0, 60) || 'Segoe UI',
         fs: n(s.fs, o.fs, 1, 400), fc: col(s.fc, '#000000'), bold: !!s.bold, italic: !!s.italic, underline: !!s.underline,
         align: ['left', 'center', 'right'].includes(s.align) ? s.align : 'center', valign: ['top', 'middle', 'bottom'].includes(s.valign) ? s.valign : 'middle',
